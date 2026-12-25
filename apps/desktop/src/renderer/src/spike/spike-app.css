@@ -156,6 +156,7 @@
   will-change: transform;
 }
 
+/* 呼吸：4s 吸 6s 呼 */
 @keyframes spike-breathe {
   0% {
     transform: scale(1);
@@ -168,29 +169,131 @@
   }
 }
 
+/* 眨眼：约 4.8s 一次，快速闭合再睁开 */
 .spike-pet__eyes {
   transform-box: fill-box;
   transform-origin: center;
+  animation: gulu-blink 4.8s ease-in-out infinite;
   transition: transform 120ms ease-out;
 }
 
+@keyframes gulu-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  94%,
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* 耳朵：偶尔抖一下（左右不同步，显得更活） */
+.gulu-ear {
+  transform-box: fill-box;
+}
+
+.gulu-ear--left {
+  transform-origin: 60% 100%;
+  animation: gulu-ear-left 6.3s ease-in-out infinite;
+}
+
+.gulu-ear--right {
+  transform-origin: 40% 100%;
+  animation: gulu-ear-right 7.4s ease-in-out infinite;
+}
+
+@keyframes gulu-ear-left {
+  0%,
+  84%,
+  100% {
+    transform: rotate(0deg);
+  }
+  87% {
+    transform: rotate(-6deg);
+  }
+  90% {
+    transform: rotate(2deg);
+  }
+  93% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes gulu-ear-right {
+  0%,
+  78%,
+  100% {
+    transform: rotate(0deg);
+  }
+  81% {
+    transform: rotate(6deg);
+  }
+  84% {
+    transform: rotate(-2deg);
+  }
+  87% {
+    transform: rotate(0deg);
+  }
+}
+
+/* 尾巴：轻轻摇 */
+.gulu-tail {
+  transform-box: fill-box;
+  transform-origin: 10% 80%;
+  animation: gulu-tail 3.4s ease-in-out infinite;
+}
+
+@keyframes gulu-tail {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+/* 被摸：眯眼 + 尾巴摇更快 */
 .spike-pet__svg--petted .spike-pet__eyes {
+  animation: none;
   transform: scaleY(0.15);
 }
 
+.spike-pet__svg--petted .gulu-tail {
+  animation-duration: 1.2s;
+}
+
+/* 被拎起：悬空倾斜 */
 .spike-pet__svg--dragged {
   animation: none;
   transform: translateY(-4px) rotate(-4deg);
 }
 
-.spike-pet__svg--listening {
-  animation-duration: 4s;
+/* 倾听：竖起耳朵、尾巴摇快一点 */
+.spike-pet__svg--listening .gulu-ear--left {
+  animation: none;
+  transform: rotate(-8deg) translateY(-3px);
+}
+
+.spike-pet__svg--listening .gulu-ear--right {
+  animation: none;
+  transform: rotate(8deg) translateY(-3px);
+}
+
+.spike-pet__svg--listening .gulu-tail {
+  animation-duration: 1.6s;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .spike-pet svg,
   .spike-pet__svg--dragged,
-  .spike-pet__svg--listening {
+  .spike-pet__svg--listening,
+  .spike-pet__eyes,
+  .gulu-ear--left,
+  .gulu-ear--right,
+  .gulu-tail {
     animation: none !important;
   }
 }

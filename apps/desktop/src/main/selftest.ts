@@ -1,3 +1,4 @@
+import { writeFileSync } from 'node:fs'
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 
@@ -103,6 +104,12 @@ export async function runS1SelfTest(
   try {
     await sleep(700)
     let state = await readRendererState(win)
+    const shotPath = process.env['GULU_SPIKE_SCREENSHOT']
+    if (shotPath) {
+      const image = await win.webContents.capturePage()
+      writeFileSync(shotPath, image.toPNG())
+      console.info(`[gulu][selftest] screenshot saved: ${shotPath}`)
+    }
     record('preload 暴露 window.gulu{invoke,on,off}', state.hasBridge)
     record('renderer 渲染 S1 HUD', state.hasHud && state.hudText.includes('S1'))
     record(
