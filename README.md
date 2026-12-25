@@ -44,6 +44,7 @@ scripts/ tests/    预留（check-content / E2E）
 | `pnpm lint` / `pnpm format:check` | ESLint / Prettier 检查 |
 | `pnpm format` | Prettier 自动格式化 |
 | `pnpm test` | Vitest 单元测试 |
+| `pnpm spike:s3:llm` / `spike:s3:tts` / `spike:s3:asr` | S3 模型链路实测脚本（LLM/TTS/ASR，需百炼 key；见 scripts/spike/s3/README.md） |
 
 ## 桌面端调试环境变量（S1 预研阶段）
 
