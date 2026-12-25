@@ -28,6 +28,8 @@ interface CallRecord {
   severityMatched: boolean | null
   promptTokens: number | null
   completionTokens: number | null
+  /** schema 不合规时保留原始输出片段，便于定位问题字段 */
+  rawText: string | null
 }
 
 function buildMessages(item: S3Case): ChatMessage[] {
@@ -62,6 +64,7 @@ async function runProvider(provider: LlmProvider, repeat: number): Promise<CallR
         severityMatched: null,
         promptTokens: result.usage?.promptTokens ?? null,
         completionTokens: result.usage?.completionTokens ?? null,
+        rawText: null,
       }
       if (result.ok && result.text !== null) {
         const extracted = extractJson(result.text)
@@ -79,10 +82,16 @@ async function runProvider(provider: LlmProvider, repeat: number): Promise<CallR
             base.emotionMatched = output.emotion === base.expectEmotion
           if (base.expectSeverity !== null)
             base.severityMatched = output.severity === base.expectSeverity
+        } else {
+          base.rawText = result.text.slice(0, 800)
         }
       }
       records.push(base)
-      const flag = base.schemaValid ? 'schema=ok' : `schema=FAIL(${base.parseMode})`
+      const flag = !base.transportOk
+        ? `ERR(${result.errorKind ?? 'unknown'}: ${(result.errorMessage ?? '').replace(/\s+/g, ' ').slice(0, 120)})`
+        : base.schemaValid
+          ? 'schema=ok'
+          : `schema=FAIL(${base.parseMode}) raw=${(base.rawText ?? '').replace(/\s+/g, ' ').slice(0, 220)}`
       const issues = base.issues.length > 0 ? ` issues=${base.issues.join(',')}` : ''
       console.info(
         `[llm] ${provider.id} #${r + 1} ${item.id} ${round(base.latencyMs)}ms ${flag}${issues} emotion=${base.emotion ?? '-'}/${base.confidence ?? '-'} sev=${base.severity ?? '-'} bubbles="${base.bubbles}"`,
