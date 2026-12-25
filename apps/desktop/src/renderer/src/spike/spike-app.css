@@ -138,10 +138,10 @@
 
 /* ---- 宠物本体（命中由 SVG 绘制形状决定，透明空隙穿透）---- */
 .spike-pet {
-  --pet-line: #d8c4a8;
-  --pet-body: #fffaf2;
-  --pet-ear: #f6c9b4;
-  --pet-blush: #f6a98f;
+  --pet-line: #4a3f35;
+  --pet-body: #fffdf8;
+  --pet-ear: #fbdccf;
+  --pet-blush: #f8c3b5;
   position: absolute;
   top: 262px;
   left: 110px;
@@ -199,12 +199,12 @@
 }
 
 .gulu-ear--left {
-  transform-origin: 60% 12%;
+  transform-origin: 82% 8%;
   animation: gulu-ear-left 6.3s ease-in-out infinite;
 }
 
 .gulu-ear--right {
-  transform-origin: 40% 12%;
+  transform-origin: 18% 8%;
   animation: gulu-ear-right 7.4s ease-in-out infinite;
 }
 
@@ -245,7 +245,7 @@
 /* 尾巴：轻轻摇 */
 .gulu-tail {
   transform-box: fill-box;
-  transform-origin: 10% 80%;
+  transform-origin: 50% 50%;
   animation: gulu-tail 3.4s ease-in-out infinite;
 }
 
@@ -278,12 +278,12 @@
 /* 倾听：竖起耳朵、尾巴摇快一点 */
 .spike-pet__svg--listening .gulu-ear--left {
   animation: none;
-  transform: rotate(24deg);
+  transform: rotate(-14deg);
 }
 
 .spike-pet__svg--listening .gulu-ear--right {
   animation: none;
-  transform: rotate(-24deg);
+  transform: rotate(14deg);
 }
 
 .spike-pet__svg--listening .gulu-tail {

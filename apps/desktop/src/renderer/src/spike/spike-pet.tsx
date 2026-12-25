@@ -4,7 +4,7 @@ export type SpikePetMood = 'idle' | 'petted' | 'dragged' | 'listening'
 
 /**
  * S1 预研占位形象（200×200 viewBox，默认显示 140px）。
- * 软糯小奶狗 / 团子风：大头、圆身体、下垂软耳朵、大眼睛高光、腮红、小尾巴，会眨眼/抖耳/摇尾。
+ * 三丽鸥风：干净粗线条、圆润极简轮廓、垂垂长耳朵、豆豆眼、小腮红、蝴蝶结。
  * 正式 PetSprite 8 表情状态在 W1 F1 实现。
  */
 export function SpikePet({ mood }: { mood: SpikePetMood }): JSX.Element {
@@ -16,150 +16,182 @@ export function SpikePet({ mood }: { mood: SpikePetMood }): JSX.Element {
       aria-label="咕噜（S1 占位形象）"
     >
       {/* 地面小影子 */}
-      <ellipse cx="100" cy="189" rx="50" ry="6.5" fill="var(--ink)" opacity="0.08" />
+      <ellipse cx="100" cy="190" rx="44" ry="6" fill="var(--ink)" opacity="0.08" />
 
-      {/* 毛茸茸小尾巴（轻轻摇） */}
+      {/* 小毛球尾巴（轻轻摇） */}
       <g className="gulu-tail">
         <circle
-          cx="149"
-          cy="158"
-          r="15"
+          cx="136"
+          cy="166"
+          r="11"
           fill="var(--pet-body)"
           stroke="var(--pet-line)"
           strokeWidth="4.5"
-        />
-        <path
-          d="M143 152 Q149 148 155 152"
-          fill="none"
-          stroke="var(--pet-line)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          opacity="0.5"
         />
       </g>
 
-      {/* 圆滚滚的身体 */}
+      {/* 小身体 + 小手 + 小脚 */}
       <ellipse
         cx="100"
         cy="160"
-        rx="46"
-        ry="29"
-        fill="var(--pet-body)"
-        stroke="var(--pet-line)"
-        strokeWidth="4.5"
-      />
-      {/* 小脚丫 */}
-      <ellipse
-        cx="76"
-        cy="186"
-        rx="16"
-        ry="8.5"
+        rx="38"
+        ry="27"
         fill="var(--pet-body)"
         stroke="var(--pet-line)"
         strokeWidth="4.5"
       />
       <ellipse
-        cx="124"
-        cy="186"
-        rx="16"
-        ry="8.5"
+        cx="61"
+        cy="158"
+        rx="9"
+        ry="12"
+        transform="rotate(20 61 158)"
+        fill="var(--pet-body)"
+        stroke="var(--pet-line)"
+        strokeWidth="4.5"
+      />
+      <ellipse
+        cx="139"
+        cy="158"
+        rx="9"
+        ry="12"
+        transform="rotate(-20 139 158)"
+        fill="var(--pet-body)"
+        stroke="var(--pet-line)"
+        strokeWidth="4.5"
+      />
+      <ellipse
+        cx="80"
+        cy="184"
+        rx="13"
+        ry="8"
+        fill="var(--pet-body)"
+        stroke="var(--pet-line)"
+        strokeWidth="4.5"
+      />
+      <ellipse
+        cx="120"
+        cy="184"
+        rx="13"
+        ry="8"
         fill="var(--pet-body)"
         stroke="var(--pet-line)"
         strokeWidth="4.5"
       />
 
-      {/* 大头 */}
-      <ellipse
-        cx="100"
-        cy="104"
-        rx="70"
-        ry="58"
-        fill="var(--pet-body)"
-        stroke="var(--pet-line)"
-        strokeWidth="4.5"
-      />
-      {/* 头顶小绒毛 */}
-      <path
-        d="M88 50 Q93 36 103 42 Q109 31 119 40 Q128 36 127 48"
-        fill="var(--pet-body)"
-        stroke="var(--pet-line)"
-        strokeWidth="4.5"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-
-      {/* 垂下来的软耳朵 */}
+      {/* 垂垂的长耳朵（会偶尔抖一下） */}
       <g className="gulu-ear gulu-ear--left">
         <ellipse
-          cx="38"
+          cx="36"
           cy="96"
-          rx="16"
-          ry="31"
-          transform="rotate(16 38 96)"
+          rx="17"
+          ry="44"
+          transform="rotate(32 36 96)"
           fill="var(--pet-body)"
           stroke="var(--pet-line)"
           strokeWidth="4.5"
         />
         <ellipse
-          cx="39"
+          cx="36"
           cy="99"
           rx="8"
-          ry="20"
-          transform="rotate(16 39 99)"
+          ry="28"
+          transform="rotate(32 36 99)"
           fill="var(--pet-ear)"
-          opacity="0.75"
+          opacity="0.8"
         />
       </g>
       <g className="gulu-ear gulu-ear--right">
         <ellipse
-          cx="162"
+          cx="164"
           cy="96"
-          rx="16"
-          ry="31"
-          transform="rotate(-16 162 96)"
+          rx="17"
+          ry="44"
+          transform="rotate(-32 164 96)"
           fill="var(--pet-body)"
           stroke="var(--pet-line)"
           strokeWidth="4.5"
         />
         <ellipse
-          cx="161"
+          cx="164"
           cy="99"
           rx="8"
-          ry="20"
-          transform="rotate(-16 161 99)"
+          ry="28"
+          transform="rotate(-32 164 99)"
           fill="var(--pet-ear)"
-          opacity="0.75"
+          opacity="0.8"
+        />
+      </g>
+
+      {/* 圆滚滚的大头 */}
+      <ellipse
+        cx="100"
+        cy="100"
+        rx="62"
+        ry="56"
+        fill="var(--pet-body)"
+        stroke="var(--pet-line)"
+        strokeWidth="4.5"
+      />
+
+      {/* 蝴蝶结（右耳根） */}
+      <g>
+        <ellipse
+          cx="146"
+          cy="58"
+          rx="11"
+          ry="7"
+          transform="rotate(-24 146 58)"
+          fill="var(--peach)"
+          stroke="var(--pet-line)"
+          strokeWidth="3.5"
+        />
+        <ellipse
+          cx="163"
+          cy="70"
+          rx="11"
+          ry="7"
+          transform="rotate(36 163 70)"
+          fill="var(--peach)"
+          stroke="var(--pet-line)"
+          strokeWidth="3.5"
+        />
+        <circle
+          cx="154"
+          cy="63"
+          r="4.8"
+          fill="var(--peach)"
+          stroke="var(--pet-line)"
+          strokeWidth="3.5"
         />
       </g>
 
       {/* 腮红 */}
-      <ellipse cx="52" cy="120" rx="13" ry="7" fill="var(--pet-blush)" opacity="0.6" />
-      <ellipse cx="148" cy="120" rx="13" ry="7" fill="var(--pet-blush)" opacity="0.6" />
+      <ellipse cx="48" cy="118" rx="12" ry="6.5" fill="var(--pet-blush)" opacity="0.9" />
+      <ellipse cx="152" cy="118" rx="12" ry="6.5" fill="var(--pet-blush)" opacity="0.9" />
 
-      {/* 大眼睛（会眨，带高光） */}
+      {/* 豆豆眼 + 高光（会眨） */}
       <g className="spike-pet__eyes">
-        <circle cx="73" cy="100" r="10.5" fill="var(--ink)" />
-        <circle cx="127" cy="100" r="10.5" fill="var(--ink)" />
-        <circle cx="76.8" cy="96.2" r="3.8" fill="var(--bubble)" />
-        <circle cx="130.8" cy="96.2" r="3.8" fill="var(--bubble)" />
-        <circle cx="69.4" cy="103.2" r="1.7" fill="var(--bubble)" opacity="0.9" />
-        <circle cx="123.4" cy="103.2" r="1.7" fill="var(--bubble)" opacity="0.9" />
+        <ellipse cx="74" cy="102" rx="6.8" ry="9" fill="var(--ink)" />
+        <ellipse cx="126" cy="102" rx="6.8" ry="9" fill="var(--ink)" />
+        <circle cx="76.5" cy="98.5" r="2.4" fill="var(--bubble)" />
+        <circle cx="128.5" cy="98.5" r="2.4" fill="var(--bubble)" />
       </g>
 
-      {/* 小鼻子 + ω 嘴 */}
-      <ellipse cx="100" cy="112.5" rx="4.8" ry="3.6" fill="var(--ink)" />
+      {/* 小鼻子 + 小嘴 */}
+      <ellipse cx="100" cy="112" rx="4.2" ry="3.2" fill="var(--ink)" />
       <path
-        d="M100 116.5 Q94 124 88 119.5"
+        d="M100 115.5 Q95 121.5 90 118"
         fill="none"
         stroke="var(--ink)"
-        strokeWidth="3.6"
+        strokeWidth="3.2"
         strokeLinecap="round"
       />
       <path
-        d="M100 116.5 Q106 124 112 119.5"
+        d="M100 115.5 Q105 121.5 110 118"
         fill="none"
         stroke="var(--ink)"
-        strokeWidth="3.6"
+        strokeWidth="3.2"
         strokeLinecap="round"
       />
     </svg>
