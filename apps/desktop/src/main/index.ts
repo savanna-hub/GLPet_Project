@@ -1,5 +1,6 @@
 import { app } from 'electron'
 import { join } from 'node:path'
+import { runS4Probe } from './spike/s4-foreground-probe'
 import { createPetWindow } from './windows/pet-window'
 import type { PetWindowController } from './windows/pet-window'
 
@@ -22,6 +23,15 @@ if (!gotSingleInstanceLock) {
   })
 
   app.whenReady().then(() => {
+    if (process.env.GULU_S4_PROBE === '1') {
+      const seconds = Number(process.env.GULU_S4_SECONDS ?? '60')
+      const durationMs = Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 60000
+      void runS4Probe(durationMs).catch((error: unknown) => {
+        console.error('[gulu][s4] probe crashed:', error instanceof Error ? error.message : error)
+        app.exit(1)
+      })
+      return
+    }
     petWindow = createPetWindow({
       preloadPath: join(__dirname, '../preload/index.js'),
       indexHtmlPath: join(__dirname, '../renderer/index.html'),

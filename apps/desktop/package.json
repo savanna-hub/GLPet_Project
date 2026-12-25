@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@gulu/shared": "workspace:*",
-    "@gulu/ui": "workspace:*"
+    "@gulu/ui": "workspace:*",
+    "active-win": "^9.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

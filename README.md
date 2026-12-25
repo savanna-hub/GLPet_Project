@@ -53,6 +53,7 @@ scripts/ tests/    预留（check-content / E2E）
 | `GULU_FF_RECT_FALLBACK=1` | 透明窗降级为不透明矩形小窗（`FF_RECT_FALLBACK`） |
 | `GULU_PET_FOCUSABLE=1` | 对比测试：窗口可聚焦（默认 `focusable: false`，不抢焦点） |
 | `GULU_S1_SELFTEST=1` | 启动后自动跑 S1 链路自检并退出（输出 `[gulu][selftest]` 日志） |
+| `GULU_S4_PROBE=1` | 运行 S4 桌面感知探针（不创建桌宠窗口；`GULU_S4_SECONDS` 设时长，默认 60s） |
 
 ## S1 验证
 
