@@ -1,0 +1,9 @@
+{
+  "name": "@gulu/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./theme/tokens.css": "./src/theme/tokens.css"
+  }
+}

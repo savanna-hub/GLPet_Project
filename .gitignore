@@ -1,0 +1,22 @@
+# 依赖与产物
+node_modules/
+dist/
+out/
+release/
+coverage/
+.vite/
+.turbo/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# 环境变量（只提交 .env.example）
+.env
+.env.*
+!.env.example
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.log
+*.local
