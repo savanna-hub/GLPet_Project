@@ -36,6 +36,17 @@ pnpm spike:s3:tts --voices=longwan_v3 --format=wav  # 自定义音色 / 格式
 - 台词固定 4 句（≤60 字），rate=0.9；输出文件在 `scripts/spike/s3/.out/tts/`，逐个听，把“是否温柔软糯”的评语写进表。
 - 非流式接口返回 `output.audio.url`，脚本会再下载保存。
 
+### 音色设计（自定义音色）与 Qwen-TTS 萌系音色
+
+```bash
+pnpm spike:s3:tts-design --batch=1|2|3|4            # 用文字描述创建自定义音色（20–64s/个），预览 wav 存 .out/tts-design/
+pnpm spike:s3:tts --model=cosyvoice-v3-flash --voices=<voice_id> --rate=0.8 --pitch=1.15 --tag=r08p115
+pnpm spike:s3:tts-qwen --voices=Bella,Bunny,Nini     # Qwen-TTS qwen3-tts-flash 萌系音色
+```
+
+- 最终定稿音色：gulu10（`cosyvoice-v3-flash-vd-gulu10-be536148d48f4f58a5914927171d2141`），已写入 `.env.example` 的 `TTS_VOICE`。
+- `voice_id` 与 `target_model` 及百炼账号绑定。
+
 ## 3) ASR：识别 + 时延
 
 ```bash

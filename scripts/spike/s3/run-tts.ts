@@ -2,7 +2,16 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { TTS_TEXT_MAX_CHARS, TTS_UPSTREAM_TIMEOUT_MS } from '@gulu/shared'
-import { argString, loadEnv, parseArgs, round, sleep, splitList, summarizeLatency } from './env'
+import {
+  argNumber,
+  argString,
+  loadEnv,
+  parseArgs,
+  round,
+  sleep,
+  splitList,
+  summarizeLatency,
+} from './env'
 import { countChars } from './schema'
 
 /**
@@ -54,6 +63,9 @@ async function main(): Promise<void> {
   const mock = args['mock'] === true || argString(args, 'provider', '') === 'mock'
   const model = argString(args, 'model', DEFAULT_MODEL)
   const format = argString(args, 'format', 'mp3')
+  const rate = argNumber(args, 'rate', DEFAULT_RATE)
+  const pitch = argNumber(args, 'pitch', 1.0)
+  const tag = argString(args, 'tag', '')
   const voicesArg = splitList(argString(args, 'voices', ''))
   const voices =
     voicesArg.length > 0
@@ -82,7 +94,7 @@ async function main(): Promise<void> {
         console.warn(`[tts] 跳过超过 ${TTS_TEXT_MAX_CHARS} 字的文本: ${text}`)
         continue
       }
-      const fileName = `${model}__${voice}__${i + 1}.${format}`
+      const fileName = `${model}__${voice}__${i + 1}${tag ? `__${tag}` : ''}.${format}`
       const filePath = resolve(outDir, fileName)
 
       if (mock) {
@@ -111,7 +123,7 @@ async function main(): Promise<void> {
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model,
-            input: { text, voice, format, sample_rate: 24000, rate: DEFAULT_RATE },
+            input: { text, voice, format, sample_rate: 24000, rate, pitch },
           }),
           signal: AbortSignal.timeout(TTS_UPSTREAM_TIMEOUT_MS),
         })
