@@ -1,0 +1,231 @@
+/* S1 点击穿透自检 UI（临时样式，正式组件在 W1 F1 迁入 packages/ui） */
+.spike-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+
+/* ---- 自检 HUD（不可交互：无 data-hit 且 pointer-events: none）---- */
+.spike-hud {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: fit-content;
+  max-width: calc(100% - 12px);
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 249, 240, 0.94);
+  border: 1px solid var(--oat);
+  box-shadow: var(--shadow-soft);
+  font-size: 11px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.spike-hud__title {
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.spike-hud__row {
+  display: flex;
+  gap: 6px;
+  min-height: 15px;
+}
+
+.spike-hud__row span {
+  flex: 0 0 26px;
+  color: var(--ink-soft);
+}
+
+.spike-hud__row b {
+  flex: 1;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.spike-hud__hint {
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+/* ---- 气泡 ---- */
+.spike-bubble {
+  position: absolute;
+  top: 104px;
+  left: 50px;
+  width: 260px;
+  padding: 10px 14px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  border-radius: var(--radius-bubble);
+  box-shadow: var(--shadow-soft);
+  font-size: var(--text-bubble);
+  line-height: 1.6;
+}
+
+.spike-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--bubble);
+  border-right: 1px solid var(--bubble-border);
+  border-bottom: 1px solid var(--bubble-border);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.spike-bubble p {
+  margin: 0 0 6px;
+}
+
+.spike-button {
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-button);
+  background: var(--peach);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out;
+}
+
+.spike-button:hover {
+  background: #eaa88e;
+}
+
+.spike-button:active {
+  transform: scale(0.97);
+}
+
+/* ---- 举牌（牌面可点击）---- */
+.spike-sign {
+  position: absolute;
+  top: 194px;
+  left: 14px;
+  width: 160px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: var(--oat);
+  border: 2px solid var(--bubble-border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-soft);
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  transform: rotate(-2deg);
+  cursor: pointer;
+}
+
+.spike-sign__badge {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+/* ---- 宠物本体（命中由 SVG 绘制形状决定，透明空隙穿透）---- */
+.spike-pet {
+  position: absolute;
+  top: 262px;
+  left: 110px;
+  width: 140px;
+  height: 140px;
+  pointer-events: none;
+}
+
+.spike-pet svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: visiblePainted;
+  transform-origin: 50% 92%;
+  animation: spike-breathe 10s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes spike-breathe {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.035);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.spike-pet__eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 120ms ease-out;
+}
+
+.spike-pet__svg--petted .spike-pet__eyes {
+  transform: scaleY(0.15);
+}
+
+.spike-pet__svg--dragged {
+  animation: none;
+  transform: translateY(-4px) rotate(-4deg);
+}
+
+.spike-pet__svg--listening {
+  animation-duration: 4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spike-pet svg,
+  .spike-pet__svg--dragged,
+  .spike-pet__svg--listening {
+    animation: none !important;
+  }
+}
+
+/* ---- 右键快捷菜单（自绘 DOM，保持 Token 一致）---- */
+.spike-menu {
+  position: absolute;
+  z-index: 10;
+  width: 140px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-soft);
+}
+
+.spike-menu__item {
+  height: 32px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.spike-menu__item:hover {
+  background: var(--oat);
+}
+
+.spike-menu__item--danger {
+  color: #9a5b4a;
+}
