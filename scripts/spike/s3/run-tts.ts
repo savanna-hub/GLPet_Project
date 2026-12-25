@@ -66,6 +66,7 @@ async function main(): Promise<void> {
   const rate = argNumber(args, 'rate', DEFAULT_RATE)
   const pitch = argNumber(args, 'pitch', 1.0)
   const tag = argString(args, 'tag', '')
+  const instruction = argString(args, 'instruction', '')
   const voicesArg = splitList(argString(args, 'voices', ''))
   const voices =
     voicesArg.length > 0
@@ -123,7 +124,15 @@ async function main(): Promise<void> {
           headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
             model,
-            input: { text, voice, format, sample_rate: 24000, rate, pitch },
+            input: {
+              text,
+              voice,
+              format,
+              sample_rate: 24000,
+              rate,
+              pitch,
+              ...(instruction ? { instruction } : {}),
+            },
           }),
           signal: AbortSignal.timeout(TTS_UPSTREAM_TIMEOUT_MS),
         })

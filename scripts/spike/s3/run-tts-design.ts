@@ -123,6 +123,69 @@ const DESIGNS_BATCH4: DesignSpec[] = [
   },
 ]
 
+/** 第五批（以 gulu10 为底：去电音、更自然、更软更糯更可爱；并对照 v3.5-flash） */
+const DESIGNS_BATCH5: DesignSpec[] = [
+  {
+    prefix: 'gulu15',
+    label: '奶呼呼小宝宝·自然版',
+    prompt:
+      '超软超奶的小宝宝声音，自然真实，像真正的小宝宝在说话，声音软糯奶呼呼、甜甜的、圆润可爱，语气黏糊糊地撒娇，音调高高细细的，吐字清晰流畅，语速慢，句尾轻轻软软地上扬，没有电音和机械感。',
+  },
+  {
+    prefix: 'gulu16',
+    label: '棉花糖小宝宝·甜糯可爱',
+    prompt:
+      '软糯可爱的小宝宝奶音，音色软乎乎像棉花糖，奶声奶气、甜甜的，语气黏人爱撒娇，声音自然流畅、真实亲切，音调偏高偏细，语速慢慢的，尾音软软糯糯地上扬。',
+  },
+  {
+    prefix: 'gulu17',
+    label: '奶呼呼小宝宝·自然版（v3.5-flash 对照）',
+    model: 'cosyvoice-v3.5-flash',
+    prompt:
+      '超软超奶的小宝宝声音，自然真实，像真正的小宝宝在说话，声音软糯奶呼呼、甜甜的、圆润可爱，语气黏糊糊地撒娇，音调高高细细的，吐字清晰流畅，语速慢，句尾轻轻软软地上扬，没有电音和机械感。',
+  },
+]
+
+/** 第六批（gulu10 为底 + 懒洋洋 / 刚睡醒的慵懒感） */
+const DESIGNS_BATCH6: DesignSpec[] = [
+  {
+    prefix: 'gulu18',
+    label: '奶声小宝宝·懒洋洋版',
+    prompt:
+      '超软超奶的小宝宝声音，懒洋洋的，像刚睡醒一样困困的、软绵绵没力气的样子，奶声奶气、甜甜的、黏糊糊地撒娇，音调高高细细的，语速慢而流畅，句尾软软地拖长上扬。',
+  },
+  {
+    prefix: 'gulu19',
+    label: '窝被窝小宝宝·慵懒奶音',
+    prompt:
+      '懒洋洋的小宝宝奶音：软乎乎、奶呼呼、慵慵懒懒的，像窝在被窝里不想起床，声音又轻又软又糯，带点困意的哼唧，慢吞吞的但吐字连贯，尾音软软糯糯地拖长。',
+  },
+  {
+    prefix: 'gulu20',
+    label: '奶声小宝宝·懒洋洋版（v3.5-flash 对照）',
+    model: 'cosyvoice-v3.5-flash',
+    prompt:
+      '超软超奶的小宝宝声音，懒洋洋的，像刚睡醒一样困困的、软绵绵没力气的样子，奶声奶气、甜甜的、黏糊糊地撒娇，音调高高细细的，语速慢而流畅，句尾软软地拖长上扬。',
+  },
+]
+
+/** 第七批（用户要求：结合《喜羊羊与灰太狼》懒羊羊那种又奶又懒、慢吞吞的味道） */
+const DESIGNS_BATCH7: DesignSpec[] = [
+  {
+    prefix: 'gulu21',
+    label: '懒羊羊风·懒洋洋奶音',
+    prompt:
+      '像懒羊羊那样懒洋洋的奶气童声：奶声奶气、软乎乎、懒洋洋的，带点困意和撒娇，说话慢吞吞的但吐字连贯，尾音软软地拖长上扬，声音自然真实，没有电音。',
+  },
+  {
+    prefix: 'gulu22',
+    label: '懒羊羊风·懒洋洋奶音（v3.5-flash 对照）',
+    model: 'cosyvoice-v3.5-flash',
+    prompt:
+      '像懒羊羊那样懒洋洋的奶气童声：奶声奶气、软乎乎、懒洋洋的，带点困意和撒娇，说话慢吞吞的但吐字连贯，尾音软软地拖长上扬，声音自然真实，没有电音。',
+  },
+]
+
 interface DesignResponse {
   output?: {
     voice_id?: string
@@ -139,15 +202,21 @@ async function main(): Promise<void> {
   const batch = argString(args, 'batch', '1')
   const only = argString(args, 'only', '')
   const baseDesigns =
-    batch === '4'
-      ? DESIGNS_BATCH4
-      : batch === '3'
-        ? DESIGNS_BATCH3
-        : batch === '2'
-          ? DESIGNS_BATCH2
-          : DESIGNS_BATCH1
+    batch === '7'
+      ? DESIGNS_BATCH7
+      : batch === '6'
+        ? DESIGNS_BATCH6
+        : batch === '5'
+          ? DESIGNS_BATCH5
+          : batch === '4'
+            ? DESIGNS_BATCH4
+            : batch === '3'
+              ? DESIGNS_BATCH3
+              : batch === '2'
+                ? DESIGNS_BATCH2
+                : DESIGNS_BATCH1
   const previewText =
-    batch === '4'
+    batch === '7' || batch === '6' || batch === '5' || batch === '4'
       ? '咕噜咕噜，嗯，我听见了呀。今天辛苦了呀，要不要歇一会儿呀？'
       : batch === '3'
         ? '咕噜咕噜……嗯……我听见了呀……今天辛苦了呀……'
