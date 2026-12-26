@@ -5,8 +5,8 @@
 
 ## 当前状态
 
-W1 Day 1–2 技术预研进行中：已搭好 monorepo 工程骨架 + **S1 透明窗与点击穿透**最小验证（`apps/desktop`，含占位宠物 / 气泡按钮 / 举牌 / 右键菜单）。
-S2–S5 预研、完整工程骨架与 F1 等按实现方案 §7.1 / §7.2 推进。
+W1 Day 1–2 技术预研进行中：已搭好 monorepo 工程骨架；**S1 透明窗与点击穿透**（Go）、**S3 模型链路**（完成）、**S4 桌面感知**（Go）已完成；
+**S2 录音与声学**已完成（Go：真人实测 6/6，10s+ 语音识别 951–1438ms）；**S5 部署与访问**待做；完整工程骨架与 F1 等按实现方案 §7.1 / §7.2 推进。
 
 ## 环境要求
 
@@ -45,8 +45,9 @@ scripts/ tests/    预留（check-content / E2E）
 | `pnpm format` | Prettier 自动格式化 |
 | `pnpm test` | Vitest 单元测试 |
 | `pnpm spike:s3:llm` / `spike:s3:tts` / `spike:s3:asr` | S3 模型链路实测脚本（LLM/TTS/ASR/音色设计，需百炼 key；见 scripts/spike/s3/README.md） |
+| `pnpm spike:s2:asr-server` | S2 本地迷你 `/api/asr` 开发服务器（`--mock` 可离线；见 scripts/spike/s2/README.md） |
 
-## 桌面端调试环境变量（S1 预研阶段）
+## 桌面端调试环境变量（预研阶段）
 
 | 变量 | 说明 |
 |---|---|
@@ -55,7 +56,15 @@ scripts/ tests/    预留（check-content / E2E）
 | `GULU_PET_FOCUSABLE=1` | 对比测试：窗口可聚焦（默认 `focusable: false`，不抢焦点） |
 | `GULU_S1_SELFTEST=1` | 启动后自动跑 S1 链路自检并退出（输出 `[gulu][selftest]` 日志） |
 | `GULU_S4_PROBE=1` | 运行 S4 桌面感知探针（不创建桌宠窗口；`GULU_S4_SECONDS` 设时长，默认 60s） |
+| `GULU_S2_SPIKE=1` | 启动 S2 录音与声学预研页（真实麦克风；需同时运行 `pnpm spike:s2:asr-server` 才能测上传时延） |
+| `GULU_S2_SELFTEST=1` | S2 自动自检（合成音源，不依赖麦克风）；加 `GULU_S2_SELFTEST_ASR=1` 测上传闭环（需 mock 开发服务器） |
+| `GULU_S2_FORCE_ERROR=denied\|busy\|nodevice` | 模拟麦克风错误分支（无权限 / 占用 / 无设备） |
+| `GULU_S2_SAVE_DIR` | S2「保存样本」落盘目录（默认仓库根 `.out/s2`，仅开发态手动触发） |
+| `GULU_API_BASE` | 本地代理地址（默认 `http://localhost:8787`） |
 
-## S1 验证
+## 预研记录
 
-见 [docs/w1-技术预研-S1-验证清单.md](docs/w1-技术预研-S1-验证清单.md)。
+- [S1 透明窗与点击穿透验证清单](docs/w1-技术预研-S1-验证清单.md)
+- [S2 录音与声学记录](docs/w1-技术预研-S2-录音与声学记录.md)
+- [S3 供应商实测表](docs/w1-技术预研-S3-供应商实测表.md)
+- [S4 桌面感知记录](docs/w1-技术预研-S4-桌面感知记录.md)
