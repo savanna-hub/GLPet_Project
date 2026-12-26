@@ -20,7 +20,8 @@
     "spike:s3:tts": "tsx scripts/spike/s3/run-tts.ts",
     "spike:s3:asr": "tsx scripts/spike/s3/run-asr.ts",
     "spike:s3:tts-design": "tsx scripts/spike/s3/run-tts-design.ts",
-    "spike:s3:tts-qwen": "tsx scripts/spike/s3/run-tts-qwen.ts"
+    "spike:s3:tts-qwen": "tsx scripts/spike/s3/run-tts-qwen.ts",
+    "spike:s2:asr-server": "tsx scripts/spike/s2/asr-dev-server.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
