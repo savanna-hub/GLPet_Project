@@ -1,3 +1,5 @@
 export * from './bridge'
 export * from './constants'
+export * from './schemas/api'
+export * from './schemas/audio'
 export * from './schemas/ipc'
