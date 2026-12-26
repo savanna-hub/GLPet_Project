@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { runS4Probe } from './spike/s4-foreground-probe'
 import { createPetWindow } from './windows/pet-window'
 import type { PetWindowController } from './windows/pet-window'
@@ -10,6 +10,20 @@ const userDataDir = process.env.GULU_USER_DATA ?? join(app.getPath('appData'), '
 app.setPath('userData', userDataDir)
 
 app.setAppUserModelId('com.gulu.pet')
+
+/** GULU_S2_FORCE_ERROR=denied|busy|nodevice → 对应的 getUserMedia 错误名（S2 错误分支人工验证） */
+function normalizeForcedError(raw: string | undefined): string | undefined {
+  switch (raw) {
+    case 'denied':
+      return 'NotAllowedError'
+    case 'busy':
+      return 'NotReadableError'
+    case 'nodevice':
+      return 'NotFoundError'
+    default:
+      return undefined
+  }
+}
 
 // 单实例锁：重复启动只唤出已有实例（PRD F1 / F14）
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
@@ -32,6 +46,8 @@ if (!gotSingleInstanceLock) {
       })
       return
     }
+    const s2SelfTest = process.env.GULU_S2_SELFTEST === '1'
+    const s2Spike = process.env.GULU_S2_SPIKE === '1' || s2SelfTest
     petWindow = createPetWindow({
       preloadPath: join(__dirname, '../preload/index.js'),
       indexHtmlPath: join(__dirname, '../renderer/index.html'),
@@ -40,7 +56,14 @@ if (!gotSingleInstanceLock) {
       rectFallback: process.env.GULU_FF_RECT_FALLBACK === '1',
       focusable: process.env.GULU_PET_FOCUSABLE === '1',
       stateFilePath: join(app.getPath('userData'), 'spike-window-state.json'),
-      selfTest: process.env.GULU_S1_SELFTEST === '1',
+      selfTest: process.env.GULU_S1_SELFTEST === '1' && !s2Spike,
+      mode: s2Spike ? 's2' : 's1',
+      s2SelfTest,
+      s2SelfTestAsr: process.env.GULU_S2_SELFTEST_ASR === '1',
+      s2ForcedError: normalizeForcedError(process.env.GULU_S2_FORCE_ERROR),
+      apiBase: process.env.GULU_API_BASE ?? 'http://localhost:8787',
+      // 仅开发态「保存样本」按钮使用；仓库根 .out/ 已 gitignore
+      s2SaveDir: process.env.GULU_S2_SAVE_DIR ?? resolve(app.getAppPath(), '../../.out/s2'),
     })
   })
 

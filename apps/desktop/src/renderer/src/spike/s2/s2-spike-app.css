@@ -1,0 +1,259 @@
+/* S2 录音与声学预研页（临时样式；正式组件在 F2 迁入 packages/ui） */
+.s2-stage {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+
+.s2-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  background: rgba(255, 253, 248, 0.97);
+  border: 1px solid var(--bubble-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+.s2-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.s2-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.s2-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--oat);
+  color: var(--ink-soft);
+  font-size: 10px;
+}
+
+.s2-status {
+  min-height: 28px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgba(243, 231, 211, 0.5);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.s2-pet-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 132px;
+  flex: 0 0 auto;
+}
+
+.s2-ripple {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 118px;
+  height: 118px;
+  margin: -59px 0 0 -59px;
+  border: 2px solid var(--peach);
+  border-radius: 50%;
+  pointer-events: none;
+  transition:
+    transform 90ms ease-out,
+    opacity 90ms ease-out;
+}
+
+.s2-pet-wrap {
+  position: relative;
+  z-index: 1;
+  width: 112px;
+  height: 112px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.s2-pet-wrap .spike-pet__img {
+  pointer-events: none;
+}
+
+.s2-pill {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.s2-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(242, 185, 160, 0.25);
+  border: 1px solid rgba(154, 91, 74, 0.3);
+  color: #7c4a3b;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.s2-error--soft {
+  background: rgba(243, 231, 211, 0.6);
+  border-color: var(--bubble-border);
+  color: var(--ink);
+}
+
+.s2-result {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  background: rgba(243, 231, 211, 0.35);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.s2-row {
+  display: flex;
+  gap: 6px;
+}
+
+.s2-label {
+  flex: 0 0 auto;
+  color: var(--ink-soft);
+}
+
+.s2-feature-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px 8px;
+}
+
+.s2-mono {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+
+.s2-muted {
+  color: var(--ink-soft);
+}
+
+.s2-asr {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--bubble-border);
+}
+
+.s2-budget {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.s2-budget--good {
+  background: rgba(168, 191, 165, 0.45);
+  color: #3d5a3a;
+}
+
+.s2-budget--warn {
+  background: rgba(246, 215, 122, 0.55);
+  color: #6b5416;
+}
+
+.s2-budget--bad {
+  background: rgba(242, 185, 160, 0.55);
+  color: #7c4a3b;
+}
+
+.s2-debug {
+  font-size: 10px;
+  color: var(--ink-soft);
+}
+
+.s2-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.s2-btn {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--bubble-border);
+  border-radius: var(--radius-button);
+  background: var(--bubble);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    background-color 120ms ease-out;
+}
+
+.s2-btn:hover:not(:disabled) {
+  background: var(--oat);
+}
+
+.s2-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.s2-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.s2-btn--primary {
+  border-color: transparent;
+  background: var(--peach);
+  font-weight: 700;
+}
+
+.s2-btn--primary:hover:not(:disabled) {
+  background: #eaa88e;
+}
+
+.s2-btn--danger {
+  border-color: rgba(154, 91, 74, 0.35);
+  color: #9a5b4a;
+}
+
+.s2-btn--small {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.s2-hint {
+  flex: 0 0 auto;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
