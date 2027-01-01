@@ -12,6 +12,7 @@ export default tseslint.config(
       '**/out/**',
       '**/release/**',
       '**/coverage/**',
+      '**/.out/**',
       '**/test-results/**',
       '**/playwright-report/**',
     ],
@@ -39,6 +40,7 @@ export default tseslint.config(
     files: [
       'apps/desktop/src/main/**/*.ts',
       'apps/desktop/src/preload/**/*.ts',
+      'apps/server/scripts/**/*.mjs',
       '*.config.{ts,mjs,js}',
       'apps/*/*.config.ts',
       'apps/*/electron.vite.config.ts',
