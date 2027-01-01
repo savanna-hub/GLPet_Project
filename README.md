@@ -5,8 +5,8 @@
 
 ## 当前状态
 
-W1 Day 1–2 技术预研进行中：已搭好 monorepo 工程骨架；**S1 透明窗与点击穿透**（Go）、**S3 模型链路**（完成）、**S4 桌面感知**（Go）已完成；
-**S2 录音与声学**已完成（Go：真人实测 6/6，10s+ 语音识别 951–1438ms）；**S5 部署与访问**待做；完整工程骨架与 F1 等按实现方案 §7.1 / §7.2 推进。
+W1 Day 1–2 技术预研完成：**S1 透明窗与点击穿透**（Go）、**S2 录音与声学**（Go：真人实测 6/6，10s+ 语音识别 951–1438ms）、**S3 模型链路**（完成）、**S4 桌面感知**（Go）、**S5 部署与访问**（Go：阿里云函数计算 FC，国内访问 hello 约 77–95ms）全部完成。
+下一步：W1 Day 3–5（完整工程骨架、F1 等，按实现方案 §7.2 推进）。
 
 ## 环境要求
 
@@ -28,6 +28,7 @@ pnpm dev:desktop   # 启动 Electron 透明窗 S1 自检 demo
 
 ```
 apps/desktop/      Electron 桌面端（src/main · src/preload · src/renderer）
+apps/server/       轻量代理服务（Hono；本地 node 开发 + 阿里云函数计算 FC 打包）
 packages/shared/   跨端类型、IPC 契约（Zod Schema）、constants.ts（PRD 数字唯一落点）
 packages/ui/       共享 UI 视图（当前仅 PRD §4.5 Design Tokens：theme/tokens.css）
 docs/              PRD 与实现方案
@@ -39,7 +40,8 @@ scripts/ tests/    预留（check-content / E2E）
 | 命令 | 说明 |
 |---|---|
 | `pnpm dev:desktop` | 启动桌面端（electron-vite dev） |
-| `pnpm build` | 构建全部 workspace（当前仅 desktop） |
+| `pnpm dev:server` | 启动本地代理服务（http://127.0.0.1:8787，最小 hello + /api/health） |
+| `pnpm build` | 构建全部 workspace（desktop + server；`pnpm --filter @gulu/server build` 生成 FC 上传包 `apps/server/dist/gulu-server-fc.zip`） |
 | `pnpm typecheck` | 全仓库类型检查 |
 | `pnpm lint` / `pnpm format:check` | ESLint / Prettier 检查 |
 | `pnpm format` | Prettier 自动格式化 |
@@ -68,3 +70,4 @@ scripts/ tests/    预留（check-content / E2E）
 - [S2 录音与声学记录](docs/w1-技术预研-S2-录音与声学记录.md)
 - [S3 供应商实测表](docs/w1-技术预研-S3-供应商实测表.md)
 - [S4 桌面感知记录](docs/w1-技术预研-S4-桌面感知记录.md)
+- [S5 部署与访问记录](docs/w1-技术预研-S5-部署与访问记录.md)
