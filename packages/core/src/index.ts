@@ -1,0 +1,20 @@
+/**
+ * @gulu/core —— 平台无关核心（零 Electron / React / fs / window 依赖，实现方案 §3.1）。
+ */
+export * from './runtime'
+export * from './ports'
+export * from './config/flags'
+export * from './settings/defaults'
+export * from './settings/schema'
+export * from './utils/charCount'
+export * from './utils/contentVersion'
+export * from './utils/random'
+export * from './utils/result'
+export * from './utils/sha256'
+export * from './utils/time'
+export * from './content'
+export * from './dialogue/bubbleComposer'
+export * from './dialogue/fallback'
+export * from './stateMachine/petMachine'
+export * from './onboarding/flow'
+export * from './telemetry/tracker'

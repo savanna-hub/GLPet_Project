@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "note": "高频预生成 TTS 台词表（实现方案 §3.12）：items 的 text 必须能在台词库（fallbacks / greetings / pet-lines）中逐字找到。CONTENT_VERSION = sha256(version + items) 前 8 位；变更 TTS_MODEL / TTS_VOICE 时必须递增 version。",
+  "items": [
+    { "id": "pet-hello", "text": "咕噜咕噜…" },
+    { "id": "pet-more", "text": "嗯…再摸一下。" },
+    { "id": "greet-morning", "text": "早上好呀，新的一天开始啦。" },
+    { "id": "greet-noon", "text": "中午好呀，记得好好吃饭。" },
+    { "id": "greet-afternoon", "text": "下午好呀，累了就歇一会儿。" },
+    { "id": "greet-evening", "text": "晚上好呀，今天过得怎么样？" },
+    { "id": "greet-late-night", "text": "这么晚还没睡呀。" },
+    { "id": "bless-night", "text": "晚安，做个软乎乎的梦。" },
+    { "id": "calm-listen", "text": "嗯，我在听。" },
+    { "id": "calm-company", "text": "好呀，我就在这儿陪着你。" },
+    { "id": "breath-in", "text": "吸气…", "rate": "slow" },
+    { "id": "breath-out", "text": "呼气…", "rate": "slow" },
+    { "id": "breath-done", "text": "好，回来啦。刚才那口气，算你照顾自己。" },
+    { "id": "bedtime-title", "text": "今天到这里就够了。" },
+    { "id": "bedtime-body", "text": "没做完的，明天我陪你继续。晚安。" },
+    { "id": "onboarding-ack", "text": "知道啦" },
+    { "id": "sign-ack", "text": "好，继续吧。" },
+    { "id": "anxious-breath", "text": "别急，我在这儿。先跟我呼一口气？" },
+    { "id": "low-company", "text": "我在呢，不想说话也没关系。" },
+    { "id": "low-slow", "text": "不用马上好起来。我陪你待一会儿。" },
+    { "id": "onboarding-hi", "text": "嗨，我是咕噜。以后我就住在你这儿啦。" },
+    { "id": "first-talk-hint", "text": "按住我，说句话试试" },
+    { "id": "listening-title", "text": "我在听…" }
+  ]
+}

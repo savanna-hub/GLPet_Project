@@ -11,7 +11,7 @@
 - `apps/server`：无状态轻量代理（Hono，部署 Vercel），所有 AI / 外部数据 API key 只存在服务端
 - 记忆、设置、埋点全部本地优先，数据目录固定为 `%APPDATA%\gulu\`
 
-**当前状态**：仓库仅有文档，尚未初始化代码骨架。起步顺序：实现方案 §7.1 W1 技术预研（S1–S5）→ §7.2 工程骨架与 F1。
+**当前状态**：W1 完成（S1–S5 预研 + Day 3–5：工程骨架、内容/规则初版、设计系统与字体子集、F1 咕噜本体、XState 状态机、F12 首次引导、CI）。下一步进入 W2（代理服务与契约、语音链路 F2、记忆 F3、危机协议、设置 F11、夜览 F10、主动引擎基座、存储与日志），详见 `docs/w1-进展与交接.md`。
 
 ## 权威文档（冲突时以此为准）
 
@@ -35,13 +35,15 @@ pnpm lint            # ESLint
 pnpm typecheck       # tsc --noEmit
 pnpm test            # Vitest（core / server / ui）
 pnpm check:content   # scripts/check-content.ts，CI 必跑
+pnpm check:bundle-size # 构建产物体积预算（CI 必跑）
+pnpm check:secrets   # 密钥泄露 grep（跟踪文件 + 构建产物，CI 必跑）
 pnpm build           # 构建 desktop / web-demo / server
 pnpm --filter @gulu/server build
 pnpm --filter @gulu/web-demo build
 pnpm --filter @gulu/desktop build
 ```
 
-服务端环境变量模板在仓库根 `.env.example`（复制为 `apps/server/.env`）；本地开发可设 `LLM_PROVIDER=mock` / `ASR_PROVIDER=mock` / `TTS_PROVIDER=mock`（天气用免 key 的 Open-Meteo）无 key 跑通。测试/调试用环境变量：`GULU_API_BASE`（覆盖代理地址）、`GULU_USER_DATA`（覆盖数据目录）、`VITE_API_BASE_URL`（构建期，开发指向 `http://localhost:8787`，生产默认写入 `.env.production`）。
+服务端环境变量模板在仓库根 `.env.example`（复制为 `apps/server/.env`）；本地开发可设 `LLM_PROVIDER=mock` / `ASR_PROVIDER=mock` / `TTS_PROVIDER=mock`（天气用免 key 的 Open-Meteo）无 key 跑通。测试/调试用环境变量：`GULU_API_BASE`（覆盖代理地址）、`GULU_USER_DATA`（覆盖数据目录）、`VITE_API_BASE_URL`（构建期，开发指向 `http://localhost:8787`，生产默认写入 `.env.production`）；桌面端调试：`GULU_W1_SELFTEST=1`（W1 自检）、`GULU_UI_DEMO=1`（设计系统演示页，配 `GULU_SPIKE_SCREENSHOT` 截图）、`GULU_FF_RECT_FALLBACK=1`。
 
 ## 技术栈（实现方案 §2）
 

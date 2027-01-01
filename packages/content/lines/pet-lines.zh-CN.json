@@ -1,0 +1,125 @@
+{
+  "version": "1.0.0",
+  "locale": "zh-CN",
+  "note": "咕噜固定文案：被摸台词、小动作、菜单、首次引导、倾听、Toast、共练、睡前、陪看、危机、兜底短句（PRD §3.2 / F1 / F2.7 / F8 / F9 / F12）。",
+  "petting": {
+    "lines": [
+      "咕噜咕噜…",
+      "嗯…再摸一下。",
+      "（眯起眼睛）",
+      "好舒服呀，再摸一下嘛。",
+      "呼噜呼噜…喜欢你摸摸。"
+    ]
+  },
+  "idleActions": [
+    { "id": "yawn", "expression": "sleepy", "motion": "yawn", "weight": 3 },
+    { "id": "stretch", "expression": "idle", "motion": "stretch", "weight": 2 },
+    { "id": "chase-tail", "expression": "curious", "motion": "chase_tail", "weight": 2 },
+    { "id": "look-outside", "expression": "curious", "motion": "look_outside", "weight": 3 }
+  ],
+  "quickMenu": {
+    "title": "想让我做什么呀？",
+    "items": {
+      "talk": "和咕噜说话（打字）",
+      "listen": "竖起耳朵（语音）",
+      "breathe": "陪我呼口气",
+      "watch": "陪我看会儿 B 站",
+      "quiet-1h": "安静 1 小时",
+      "settings": "设置",
+      "hide": "隐藏咕噜",
+      "quit": "退出"
+    }
+  },
+  "trayMenu": {
+    "show": "显示咕噜",
+    "hide": "隐藏咕噜",
+    "settings": "设置",
+    "companion": "今日陪伴",
+    "quit": "退出"
+  },
+  "input": {
+    "placeholder": "想说什么都可以…",
+    "send": "发送",
+    "close": "关闭"
+  },
+  "listening": {
+    "title": "我在听…",
+    "send": "说完了",
+    "cancel": "取消"
+  },
+  "onboarding": {
+    "steps": [
+      { "step": 1, "bubbles": ["嗨，我是咕噜。以后我就住在你这儿啦。"] },
+      {
+        "step": 2,
+        "bubbles": ["点我可以摸摸头，按住我说话，右键看看我还能做什么。"]
+      },
+      {
+        "step": 3,
+        "bubbles": ["平时我的耳朵是关着的——只有你叫我听时，我才会听。"],
+        "ackLabel": "知道啦"
+      }
+    ],
+    "disclaimer": "咕噜是陪伴小伙伴，不是医生，面向 18 岁及以上成年人；如果很难受，请找专业的人。",
+    "skip": "跳过",
+    "optional": {
+      "title": "再多认识我一点点？",
+      "nicknameLabel": "它怎么叫你",
+      "nicknamePlaceholder": "最多 8 个字，可以不填",
+      "cityLabel": "城市（用来看天气）",
+      "cityPlaceholder": "不填就自动获取",
+      "save": "好啦",
+      "skipLabel": "先跳过"
+    },
+    "firstTalkHint": "按住我，说句话试试"
+  },
+  "signBoard": {
+    "lateNightText": "眼睛酸不酸？",
+    "ackLine": "好，继续吧。"
+  },
+  "toast": {
+    "comingSoon": "这个还在学，等我一下下。",
+    "settingsComingSoon": "设置还在路上，过两天就能改啦。",
+    "micDenied": "我的耳朵打不开。可以点开设置让我听吗？或者你打字告诉我。",
+    "micBusy": "我的耳朵好像被占用了，先打字跟我说好吗？",
+    "micNoDevice": "我没找到麦克风，先打字跟我说好吗？",
+    "quiet1h": "好，我安静一个小时，有事叫我。",
+    "genericError": "刚才走神了一下，再来一次好吗？"
+  },
+  "reply": {
+    "tooShort": "嗯？我刚刚没听清。",
+    "lowConfidence": "你今天好像不太一样。想说说吗？",
+    "thinkingHum": "嗯…"
+  },
+  "companion": {
+    "metDays": "我们认识 {days} 天啦。",
+    "summary": "今天摸了我 {petCount} 次，一起呼了 {breathCount} 口气。"
+  },
+  "breathing": {
+    "title": "跟我一起慢慢呼吸",
+    "inhale": "吸气…",
+    "exhale": "呼气…",
+    "roundTemplate": "{current}/{total}",
+    "endButton": "结束也没关系",
+    "mute": "静音",
+    "unmute": "取消静音",
+    "finishedLine": "好，回来啦。刚才那口气，算你照顾自己。"
+  },
+  "bedtime": {
+    "title": "今天到这里就够了。",
+    "body": "没做完的，明天我陪你继续。晚安。",
+    "sleepButton": "晚安，这就去睡",
+    "snoozeButton": "再待 10 分钟"
+  },
+  "watch": {
+    "exitButton": "结束陪看"
+  },
+  "crisis": {
+    "title": "你刚才说的让我有点担心你。",
+    "lines": [
+      "我很想陪你，但有些时刻需要更专业的人来帮你。",
+      "你可以打这个电话，我就在这儿等你回来。"
+    ],
+    "closeLabel": "我现在还好"
+  }
+}

@@ -1,0 +1,1173 @@
+/* 咕噜桌宠主窗样式（packages/ui 共享视图；Token 来自 theme/tokens.css）
+ * 动画仅使用 transform / opacity（NFR-2 动画 ≥55fps；避免大面积 filter/blur）。
+ */
+
+.gulu-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------------------
+ * 咕噜本体
+ * ------------------------------------------------------------------------- */
+
+.gulu-pet-anchor {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* 只有绘制出来的形状接收鼠标：透明角落穿透（PRD F1 验收 2） */
+  pointer-events: none;
+  z-index: 10;
+}
+
+.gulu-pet-character {
+  position: relative;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+.gulu-pet-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  transition: transform 180ms ease;
+}
+
+.gulu-pet-painted {
+  pointer-events: auto;
+}
+
+/* 呼吸：4s 吸 6s 呼（10s 周期） */
+.gulu-pet-breathe {
+  transform-box: view-box;
+  transform-origin: 100px 186px;
+  animation: gulu-breathe 10s ease-in-out infinite;
+}
+
+@keyframes gulu-breathe {
+  0% {
+    transform: scale(1, 1);
+  }
+  40% {
+    transform: scale(1.025, 1.04);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.gulu-pet-character--dozing .gulu-pet-breathe,
+.gulu-pet-character--sleeping .gulu-pet-breathe {
+  animation-duration: 14s;
+}
+
+/* 悬停：微弱高亮 + 耳朵微动 */
+.gulu-pet-character--hover .gulu-pet-svg {
+  transform: scale(1.015);
+}
+
+.gulu-pet-character--hover .gulu-pet-ear--left {
+  animation: gulu-ear-twitch-left 0.6s ease;
+}
+
+.gulu-pet-character--hover .gulu-pet-ear--right {
+  animation: gulu-ear-twitch-right 0.6s ease;
+}
+
+@keyframes gulu-ear-twitch-left {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(7deg);
+  }
+  70% {
+    transform: rotate(-4deg);
+  }
+}
+
+@keyframes gulu-ear-twitch-right {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-7deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+}
+
+/* 耳朵形态 */
+.gulu-pet-ear {
+  transition: transform 180ms ease;
+}
+
+.gulu-pet-ear--left {
+  transform-box: view-box;
+  transform-origin: 76px 66px;
+}
+
+.gulu-pet-ear--right {
+  transform-box: view-box;
+  transform-origin: 124px 66px;
+}
+
+.gulu-pet-ear--left.is-droop {
+  transform: rotate(-30deg);
+}
+
+.gulu-pet-ear--right.is-droop {
+  transform: rotate(30deg);
+}
+
+.gulu-pet-ear--left.is-sleepy {
+  transform: rotate(-15deg);
+}
+
+.gulu-pet-ear--right.is-sleepy {
+  transform: rotate(15deg);
+}
+
+.gulu-pet-ear--left.is-perk {
+  transform: rotate(8deg);
+}
+
+.gulu-pet-ear--right.is-perk {
+  transform: rotate(-8deg);
+}
+
+/* 视线跟随（--eye-x / --eye-y 由 PetApp 在 mousemove 中写入） */
+.gulu-pet-eyes-anchor {
+  transition: transform 90ms linear;
+}
+
+.gulu-pet-mouth {
+  transform-box: view-box;
+}
+
+.gulu-pet-mouth--talking {
+  animation: gulu-talk 0.36s ease-in-out infinite alternate;
+}
+
+@keyframes gulu-talk {
+  from {
+    transform: scaleY(0.72);
+  }
+  to {
+    transform: scaleY(1.12);
+  }
+}
+
+.gulu-pet-sparkle {
+  transform-box: view-box;
+  transform-origin: 100px 60px;
+  animation: gulu-sparkle 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes gulu-sparkle {
+  from {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+.gulu-pet-zzz {
+  animation: gulu-zzz 2.4s ease-in-out infinite;
+}
+
+@keyframes gulu-zzz {
+  0% {
+    opacity: 0.25;
+    transform: translateY(4px);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translateY(-8px);
+  }
+}
+
+/* 启动：探头伸懒腰（1.5s，对应 STARTUP_INTRO_MS） */
+.gulu-pet-character--startup {
+  animation: gulu-startup 1.5s cubic-bezier(0.22, 1.1, 0.36, 1) both;
+}
+
+@keyframes gulu-startup {
+  0% {
+    opacity: 0;
+    transform: translateY(46px) scale(0.92);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.03);
+  }
+  78% {
+    transform: translateY(0) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 被摸：轻微 Q 弹 */
+.gulu-pet-character--petted .gulu-pet-breathe {
+  animation: gulu-squish 1.5s ease;
+}
+
+@keyframes gulu-squish {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  15% {
+    transform: scale(1.045, 0.95);
+  }
+  35% {
+    transform: scale(0.985, 1.03);
+  }
+  60% {
+    transform: scale(1.01, 0.99);
+  }
+}
+
+/* 被拎起：小短腿悬空摆动 */
+.gulu-pet-character--dragged {
+  animation: gulu-dangle 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes gulu-dangle {
+  from {
+    transform: rotate(-3deg) translateY(-2px);
+  }
+  to {
+    transform: rotate(3deg) translateY(1px);
+  }
+}
+
+/* 小委屈 / ignored：垂耳、缩一点 */
+.gulu-pet-character--ignored {
+  transform: translateY(4px) scale(0.98);
+  transition: transform 200ms ease;
+}
+
+/* 表情附加的头部姿态 */
+.gulu-pet-character--expr-curious .gulu-pet-head {
+  transform-box: view-box;
+  transform-origin: 100px 132px;
+  transform: rotate(5deg);
+  transition: transform 260ms ease;
+}
+
+.gulu-pet-character--expr-comfort .gulu-pet-head {
+  transform-box: view-box;
+  transform-origin: 100px 132px;
+  transform: rotate(-3deg);
+  transition: transform 260ms ease;
+}
+
+/* 倾听：耳朵竖起 + 微微前倾 */
+.gulu-pet-character--listening .gulu-pet-svg {
+  transform: scale(1.02);
+}
+
+.gulu-pet-character--listening .gulu-pet-painted {
+  animation: gulu-listen-lean 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes gulu-listen-lean {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+
+.gulu-pet-listening-mark {
+  opacity: 0.9;
+}
+
+/* 思考：歪头（1.2s 后追加「嗯…」） */
+.gulu-pet-character--thinking .gulu-pet-head {
+  transform-box: view-box;
+  transform-origin: 100px 132px;
+  animation: gulu-head-tilt 1.2s ease-in-out both;
+}
+
+@keyframes gulu-head-tilt {
+  0% {
+    transform: rotate(0deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+  100% {
+    transform: rotate(5deg);
+  }
+}
+
+.gulu-pet-hum {
+  position: absolute;
+  top: -6px;
+  right: 6px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  font-size: 12px;
+  color: var(--ink-soft);
+  animation: gulu-bubble-in 180ms ease-out both;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * 一次性动作 / 待机小动作（class 由 PetApp 按 pet/action 或加权小动作设置）
+ * ------------------------------------------------------------------------- */
+
+.gulu-pet-motion--landing {
+  animation: gulu-land 0.32s ease-out;
+}
+
+@keyframes gulu-land {
+  0% {
+    transform: scale(1.06, 0.88);
+  }
+  55% {
+    transform: scale(0.96, 1.05);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+.gulu-pet-motion--wave {
+  animation: gulu-wave 0.9s ease-in-out;
+}
+
+@keyframes gulu-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+
+.gulu-pet-motion--jump_happy {
+  animation: gulu-jump 0.9s ease-in-out;
+}
+
+@keyframes gulu-jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  20% {
+    transform: translateY(-14px) scale(0.98, 1.03);
+  }
+  40% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+  60% {
+    transform: translateY(-8px) scale(0.99, 1.02);
+  }
+  80% {
+    transform: translateY(0) scale(1.01, 0.99);
+  }
+}
+
+.gulu-pet-motion--spin {
+  animation: gulu-spin 0.9s ease-in-out;
+}
+
+@keyframes gulu-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gulu-pet-motion--head_tilt {
+  animation: gulu-motion-tilt 0.9s ease-in-out both;
+}
+
+@keyframes gulu-motion-tilt {
+  0% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(7deg);
+  }
+  100% {
+    transform: rotate(4deg);
+  }
+}
+
+.gulu-pet-motion--approach_comfort {
+  animation: gulu-approach 0.9s ease-in-out;
+}
+
+@keyframes gulu-approach {
+  0%,
+  100% {
+    transform: translateX(0) scale(1);
+  }
+  45% {
+    transform: translateX(-6px) scale(1.02);
+  }
+  70% {
+    transform: translateX(-2px) scale(1.01);
+  }
+}
+
+.gulu-pet-motion--ear_drop .gulu-pet-ear--left {
+  transform: rotate(-22deg);
+}
+
+.gulu-pet-motion--ear_drop .gulu-pet-ear--right {
+  transform: rotate(22deg);
+}
+
+.gulu-pet-motion--cling {
+  animation: gulu-cling 0.9s ease-in-out;
+}
+
+@keyframes gulu-cling {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.05);
+  }
+  60% {
+    transform: scale(0.98);
+  }
+  80% {
+    transform: scale(1.03);
+  }
+}
+
+.gulu-pet-motion--sit_close {
+  animation: gulu-sit 0.9s ease-in-out both;
+}
+
+@keyframes gulu-sit {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  60% {
+    transform: translateY(4px) scale(0.97, 0.98);
+  }
+  100% {
+    transform: translateY(3px) scale(0.98, 0.99);
+  }
+}
+
+.gulu-pet-motion--step_back {
+  animation: gulu-step-back 0.9s ease-in-out;
+}
+
+@keyframes gulu-step-back {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(-10px);
+  }
+  75% {
+    transform: translateX(-6px);
+  }
+}
+
+.gulu-pet-motion--offer_sign {
+  animation: gulu-offer 0.9s ease-in-out;
+}
+
+@keyframes gulu-offer {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-5px);
+  }
+}
+
+.gulu-pet-motion--sleepy {
+  animation: gulu-sleepy 0.9s ease-in-out both;
+}
+
+@keyframes gulu-sleepy {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  100% {
+    transform: rotate(3deg) scale(0.98);
+  }
+}
+
+.gulu-pet-motion--nod .gulu-pet-head {
+  transform-box: view-box;
+  transform-origin: 100px 132px;
+  animation: gulu-nod 0.9s ease-in-out;
+}
+
+@keyframes gulu-nod {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25% {
+    transform: translateY(3px);
+  }
+  50% {
+    transform: translateY(0);
+  }
+  75% {
+    transform: translateY(3px);
+  }
+}
+
+/* 待机小动作（20–40s 加权：打哈欠 / 伸懒腰 / 追尾巴 / 看窗外，不冒泡） */
+.gulu-pet-motion--yawn {
+  animation: gulu-yawn-motion 2.4s ease-in-out;
+}
+
+@keyframes gulu-yawn-motion {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: rotate(-4deg) scale(1.04, 0.96);
+  }
+  65% {
+    transform: rotate(-3deg) scale(1.03, 0.97);
+  }
+}
+
+.gulu-pet-motion--stretch {
+  animation: gulu-stretch-motion 2.4s ease-in-out;
+}
+
+@keyframes gulu-stretch-motion {
+  0%,
+  100% {
+    transform: scale(1, 1) translateY(0);
+  }
+  30% {
+    transform: scale(1.06, 0.94) translateY(4px);
+  }
+  60% {
+    transform: scale(0.97, 1.05) translateY(-2px);
+  }
+}
+
+.gulu-pet-motion--chase_tail {
+  animation: gulu-chase-motion 2s ease-in-out;
+}
+
+@keyframes gulu-chase-motion {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-5deg);
+  }
+}
+
+.gulu-pet-motion--chase_tail .gulu-pet-tail {
+  transform-box: view-box;
+  transform-origin: 138px 160px;
+  animation: gulu-tail-wag 0.4s ease-in-out infinite alternate;
+}
+
+@keyframes gulu-tail-wag {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+.gulu-pet-motion--look_outside {
+  animation: gulu-look-motion 2.4s ease-in-out;
+}
+
+@keyframes gulu-look-motion {
+  0%,
+  100% {
+    transform: rotate(0deg) translateX(0);
+  }
+  30%,
+  70% {
+    transform: rotate(-4deg) translateX(-5px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 倾听涟漪 + 「我在听…」计时 + 取消
+ * ------------------------------------------------------------------------- */
+
+.gulu-listening {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.gulu-listening__ripple {
+  position: absolute;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  border: 2px solid var(--sage);
+  opacity: 0;
+  animation: gulu-ripple 1.8s ease-out infinite;
+}
+
+.gulu-listening__ripple--2 {
+  animation-delay: 0.6s;
+}
+
+.gulu-listening__ripple--3 {
+  animation-delay: 1.2s;
+}
+
+@keyframes gulu-ripple {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+.gulu-listening__label {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 14px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  box-shadow: var(--shadow-soft);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.gulu-listening__timer {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.gulu-listening__cancel {
+  pointer-events: auto;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 8px;
+  border-radius: 12px;
+  border: 1px solid var(--bubble-border);
+  background: var(--cream);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.gulu-listening__cancel:hover {
+  background: var(--oat);
+}
+
+.gulu-listening__cancel:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 气泡（PRD §4.4）
+ * ------------------------------------------------------------------------- */
+
+.gulu-bubble-anchor {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.gulu-bubble {
+  position: relative;
+  max-width: 260px;
+  width: fit-content;
+  padding: 10px 14px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  border-radius: var(--radius-bubble);
+  box-shadow: var(--shadow-soft);
+  font-size: var(--text-bubble);
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  animation: gulu-bubble-in var(--duration-bubble-in) ease-out both;
+  /* 气泡本体不接收鼠标：仅按钮区 data-hit="bubble-button" 接收（穿透规则） */
+  pointer-events: none;
+}
+
+.gulu-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  background: var(--bubble);
+  border-right: 1px solid var(--bubble-border);
+  border-bottom: 1px solid var(--bubble-border);
+  transform: rotate(45deg);
+}
+
+.gulu-bubble__text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.gulu-bubble__actions {
+  pointer-events: auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.gulu-bubble-footnote {
+  margin: 0;
+  max-width: 290px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--cream);
+  border: 1px solid var(--oat);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+@keyframes gulu-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 胶囊按钮（PRD §4.4）
+ * ------------------------------------------------------------------------- */
+
+.gulu-capsule {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-button);
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease;
+}
+
+.gulu-capsule--primary {
+  background: var(--peach);
+}
+
+.gulu-capsule--primary:hover {
+  background: #eaa98f;
+}
+
+.gulu-capsule--secondary {
+  background: var(--bubble);
+  border-color: var(--bubble-border);
+}
+
+.gulu-capsule--secondary:hover {
+  background: var(--oat);
+}
+
+.gulu-capsule:active {
+  transform: scale(0.97);
+}
+
+.gulu-capsule:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.gulu-capsule:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Toast（位于咕噜上方，宽 ≤240px）
+ * ------------------------------------------------------------------------- */
+
+.gulu-toast-anchor {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 28;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.gulu-toasts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.gulu-toast {
+  max-width: 240px;
+  padding: 8px 12px;
+  border-radius: var(--radius-card);
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  box-shadow: var(--shadow-soft);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+  color: var(--ink);
+  animation: gulu-bubble-in 180ms ease-out both;
+}
+
+/* ---------------------------------------------------------------------------
+ * 举牌（约 160×60px，轻微摇摆）
+ * ------------------------------------------------------------------------- */
+
+.gulu-sign-anchor {
+  position: absolute;
+  right: 10px;
+  top: 168px;
+  z-index: 25;
+}
+
+.gulu-sign {
+  width: 160px;
+  min-height: 60px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 14px;
+  border: 2px solid #c9a45c;
+  background: linear-gradient(180deg, #fbf1d6 0%, var(--honey) 100%);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  animation: gulu-sign-sway 3.2s ease-in-out infinite alternate;
+}
+
+.gulu-sign__count {
+  font-family: var(--font-body);
+  font-size: 24px;
+  font-weight: 700;
+  min-width: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gulu-sign:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@keyframes gulu-sign-sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * 快捷菜单（自绘 DOM）
+ * ------------------------------------------------------------------------- */
+
+.gulu-menu {
+  position: absolute;
+  z-index: 60;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+.gulu-menu__title {
+  padding: 4px 8px 2px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.gulu-menu__item {
+  height: 34px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-ui);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.gulu-menu__item:hover {
+  background: var(--oat);
+}
+
+.gulu-menu__item:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  background: var(--oat);
+}
+
+.gulu-menu__item--danger {
+  color: #b3563e;
+}
+
+.gulu-menu__divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--oat);
+}
+
+/* ---------------------------------------------------------------------------
+ * 打字输入面板（宽 240px，1–3 行自适应）
+ * ------------------------------------------------------------------------- */
+
+.gulu-input-anchor {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  width: 240px;
+}
+
+.gulu-input {
+  width: 240px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-soft);
+}
+
+.gulu-input__field {
+  width: 100%;
+  min-height: 20px;
+  max-height: 76px;
+  padding: 2px 4px;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-bubble);
+  line-height: 20px;
+  color: var(--ink);
+  overflow-y: auto;
+}
+
+.gulu-input__field::placeholder {
+  color: var(--ink-soft);
+}
+
+.gulu-input__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 首次引导可选步骤（称呼 / 城市）
+ * ------------------------------------------------------------------------- */
+
+.gulu-onboarding {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 55;
+  width: 300px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  animation: gulu-bubble-in 180ms ease-out both;
+}
+
+.gulu-onboarding__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.gulu-onboarding__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-caption);
+  color: var(--ink-soft);
+}
+
+.gulu-onboarding__field input {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--bubble-border);
+  background: var(--cream);
+  font-family: var(--font-body);
+  font-size: var(--text-ui);
+  color: var(--ink);
+  outline: none;
+}
+
+.gulu-onboarding__field input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.gulu-onboarding__field input::placeholder {
+  color: var(--ink-soft);
+}
+
+.gulu-onboarding__note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.gulu-onboarding__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ---------------------------------------------------------------------------
+ * 减弱动效（设置项 + prefers-reduced-motion 双判定）
+ * ------------------------------------------------------------------------- */
+
+.gulu-window--reduced .gulu-pet-breathe,
+.gulu-window--reduced .gulu-pet-character,
+.gulu-window--reduced .gulu-pet-head,
+.gulu-window--reduced .gulu-pet-ear,
+.gulu-window--reduced .gulu-pet-painted,
+.gulu-window--reduced .gulu-pet-tail,
+.gulu-window--reduced .gulu-pet-mouth--talking,
+.gulu-window--reduced .gulu-pet-sparkle,
+.gulu-window--reduced .gulu-pet-zzz,
+.gulu-window--reduced .gulu-sign,
+.gulu-window--reduced .gulu-bubble,
+.gulu-window--reduced .gulu-onboarding,
+.gulu-window--reduced .gulu-listening__ripple,
+.gulu-window--reduced .gulu-pet-hum,
+.gulu-window--reduced .gulu-toast {
+  animation: none !important;
+}
+
+.gulu-window--reduced .gulu-pet-svg,
+.gulu-window--reduced .gulu-pet-eyes-anchor,
+.gulu-window--reduced .gulu-pet-ear {
+  transition: none !important;
+}

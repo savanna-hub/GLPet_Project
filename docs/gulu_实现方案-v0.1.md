@@ -2,8 +2,8 @@
 
 | 项目 | 内容 |
 |---|---|
-| 文档版本 | v0.1.7 |
-| 更新日期 | 2026-12-23 |
+| 文档版本 | v0.1.8 |
+| 更新日期 | 2027-01-02 |
 | 依据文档 | `docs/gulu_PRD-v0.1.md`（PRD v0.1.9 确认版，内容冻结） |
 | 项目代号 | 工程名 `gulu`；项目目录 `D:\__WorkSpace__\GLPet_Project` |
 | 产品形态 | Windows 桌面应用（Electron，主）+ Web 演示版（同一套界面，辅）+ 轻量代理服务 |
@@ -22,6 +22,7 @@
 | v0.1.5 | 2026-12-23 | 五轮自检修订：修正分层依赖图（server 不再指向 core）；预设 TTS 改为 `GET /api/tts/preset` 以适配 CDN 仅缓存 GET/HEAD，动态 TTS 保留 `POST /api/tts`；`/api/weather` 明确响应 `private, no-store`、按城市做服务端缓存（防止 IP 定位结果被公共缓存）；统一 3 处内容规则文件路径为 `packages/content/rules/`；补充邀请/气泡按钮交互约定、`executableName: gulu`、测试与部署冒烟清单更新 |
 | v0.1.6 | 2026-12-23 | 六轮自检修订：`ProactiveContext` 用 `firstActiveTrigger` 明确开机小报来源；互斥规则补 `overlay=onboarding`；明确变更 `TTS_MODEL/TTS_VOICE` 必须递增内容 `version` 以失效 CDN 预设缓存；修正后置校验流水线中危机判定的步骤顺序；同步 §1.4 与 §4.4 的 TTS 缓存表述 |
 | v0.1.7 | 2026-12-23 | 七轮（终检）修订：深夜刷视频连续时长跨 23:00 不清零、仅在 23:00–02:00 窗口内评估；主动互斥补 `sleeping`；预设 TTS 的 `v` 改为纯缓存失效参数（不做严格相等校验，避免服务端内容升级导致旧客户端 400；缺 `v` 走 `private, no-store`）；TTS `rate` 枚举写明；环境变量补火山引擎备选凭证 |
+| v0.1.8 | 2027-01-02 | W1 Day 1–5 落地同步：按 S3 定稿写实默认音色（音色设计 gulu10「奶声小宝宝·慢吞吞」：`TTS_MODEL=cosyvoice-v3-flash`、`TTS_VOICE=cosyvoice-v3-flash-vd-gulu10-…`）；补 S2/S3/S5 实测结论（`qwen3-asr-flash` 不返回 confidence/词级时间戳；声学阈值需 F2 校准；Vercel 注册受阻→改阿里云函数计算 FC 上线与默认域名注意）；§3.10 增补 `data/window-state.json` 辅助文件与 `runtime-state.json` 的 `firstTalkHintShown` / `lastLaunchDate` 字段；新增 §7.2.1 W1 Day 3–5 实施记录；§2.1 注明 W1 动画以 CSS transform/opacity 实现、视图状态先用 React 本地状态 |
 
 ---
 
@@ -130,8 +131,8 @@ PRD 中有几处示例与约束存在张力或留白，本方案统一口径如�
 | 桌面壳 | Electron（初始化时最新稳定版，锁 lockfile） | PRD 指定；透明窗 / 托盘 / 自启动 / powerMonitor 能力齐全 |
 | 桌面构建 | electron-vite + electron-builder | main / preload / renderer 三入口 Vite 构建；NSIS 打包 |
 | UI | React 18+ + Vite | 桌面 renderer 与 Web 演示共用组件 |
-| UI 状态 | Zustand | 轻量视图状态（气泡队列、菜单开关、面板状态） |
-| 动画 | motion（framer-motion）+ SVG + CSS 变量 | 弹簧参数 stiffness 170 / damping 20；呼吸 4s 吸 6s 呼；支持“减弱动效” |
+| UI 状态 | Zustand（W2+ 按需引入） | 轻量视图状态（菜单开关、面板状态等）；W1 视图状态用 React 本地状态，核心状态全部在 CoreRuntime |
+| 动画 | CSS transform/opacity + SVG + CSS 变量（motion/framer-motion 按需引入） | W1 的呼吸 / 眨眼 / 小动作 / 拖拽 / 落地 Q 弹均用 CSS 动画实现（≥55fps、支持减弱动效）；弹簧参数 stiffness 170 / damping 20 留作后续 motion 引入参数；呼吸 4s 吸 6s 呼 |
 | 状态机 | XState v5 | 咕噜状态机（§3.4） |
 | 校验 | Zod | IPC 载荷、设置、LLM 输出、API 请求响应全链路校验 |
 | 本地存储 | Node `fs` 封装（JSON + JSONL） | 原子写、备份、迁移（§3.10） |
@@ -139,7 +140,7 @@ PRD 中有几处示例与约束存在张力或留白，本方案统一口径如�
 | 音频播放 | HTMLAudioElement / Web Audio（单通道，可打断） | 同一时刻最多 1 条语音 |
 | 代理服务 | Hono + Vercel Functions（Node.js runtime） | 备选：阿里云函数计算 3.0（同一 Hono 应用） |
 | 限流 | Upstash Redis / Vercel KV（`@upstash/ratelimit`），无配置时内存兜底 | 按 IP + 会话 |
-| AI 能力 | 百炼 DashScope：Qwen（LLM）、Paraformer/SenseVoice（ASR）、CosyVoice（TTS）；Provider 适配层可切 DeepSeek / 火山引擎 | 模型名、音色 ID 全部配置化（`LLM_MODEL` / `TTS_VOICE`） |
+| AI 能力 | 百炼 DashScope：Qwen（LLM，S3 定稿 `qwen-plus`，备选 `qwen-flash`）、`qwen3-asr-flash`（ASR，S3 定稿）、CosyVoice（TTS，S3 定稿 `cosyvoice-v3-flash` + 音色设计 gulu10）；Provider 适配层可切 DeepSeek / 火山引擎 | 模型名、音色 ID 全部配置化（`LLM_MODEL` / `TTS_VOICE`） |
 | 外部数据 | 免费天气接口（Open-Meteo 或和风天气免费额度）+ IP 定位（ip-api 等，服务端缓存）；B 站热门公开接口（服务端缓存 + 过滤） | 全部经代理，客户端只认统一契约 |
 | 前台感知 | `active-win`（主）；常驻 PowerShell 辅助进程（备选） | 每 5s 采集，仅内存分类，不落盘标题；打包时需 `asarUnpack` 解包其平台二进制 |
 | 测试 | Vitest（单测）+ Playwright（Web E2E + Electron E2E）+ MSW/Mock Provider | 规则类纯函数 100% 覆盖优先 |
@@ -165,9 +166,9 @@ PRD 中有几处示例与约束存在张力或留白，本方案统一口径如�
 
 | 能力 | 主选 | 备选 | 关键配置 | 降级（PRD §7.6） |
 |---|---|---|---|---|
-| 对话大模型 | 百炼 Qwen（`qwen-plus` / `qwen-turbo` 二选一按延迟与成本实测） | DeepSeek `deepseek-chat`、火山方舟豆包 | `LLM_MODEL`、`temperature=0.7`、`max_tokens=150`、上游 `timeout=7.2s`（客户端 deadline 7.8s，§4.4）、支持 `response_format=json_object` | 超时（8s 内兜底）/非 200/校验失败 → ≤200ms 本地兜底短句 + `degrade_event` |
-| 语音识别 | 百炼 Paraformer / SenseVoice 文件转写 | 火山引擎 ASR、腾讯云 ASR | 16kHz 单声道 WAV，≤30s；返回文本 + 置信度 + 词级时间戳（用于语速） | 自动重试 1 次 → 提示“没听清” → 引导打字 |
-| 语音合成 | 百炼 CosyVoice（预设温柔女声，试听定稿写入 `TTS_VOICE`） | 火山引擎 TTS | 语速 0.9×、默认音量 80；单条 ≤60 字；输出 MP3 | 8s 超时/失败 → 纯文字气泡；连续失败 2 次本次会话静音，下次启动重试 |
+| 对话大模型 | 百炼 Qwen（S3 实测定稿 `qwen-plus`：24/24 合规、p50 1448ms / p95 2186ms；备选 `qwen-flash`：p50 809ms / p95 1230ms） | DeepSeek `deepseek-chat`、火山方舟豆包 | `LLM_MODEL`、`temperature=0.7`、`max_tokens=150`、上游 `timeout=7.2s`（客户端 deadline 7.8s，§4.4）、支持 `response_format=json_object` | 超时（8s 内兜底）/非 200/校验失败 → ≤200ms 本地兜底短句 + `degrade_event` |
+| 语音识别 | 百炼 `qwen3-asr-flash`（S3 定稿：OpenAI 兼容 chat/completions + input_audio；S2 实测 10s+ 语音 951–1438ms） | 火山引擎 ASR、腾讯云 ASR、`paraformer-v2`（异步任务需公网 URL，仅记录备选） | 16k 单声道 WAV，≤30s；**不返回 confidence 与词级时间戳** → 契约 `confidence/words` 可为 `null`，语速以 ASR 文本字数/秒计算 | 自动重试 1 次 → 提示“没听清” → 引导打字 |
+| 语音合成 | 百炼 `cosyvoice-v3-flash` + 音色设计 **gulu10「奶声小宝宝·慢吞吞」**原版默认参数（S3 定稿写入 `TTS_VOICE`；PRD 默认“温柔软糯”即此音色；16/16 成功 avg 963ms / p95 1586ms） | 火山引擎 TTS | 语速 0.9×、默认音量 80；单条 ≤60 字；输出 MP3 | 8s 超时/失败 → 纯文字气泡；连续失败 2 次本次会话静音，下次启动重试 |
 | 天气 | Open-Meteo（免 key）或和风天气免费额度 | 任一无 key 公共接口 | 城市 = 客户端 IP 定位（代理侧完成并缓存）+ 用户手填优先；上游 1s 超时（§4.4） | 省略天气，不报错 |
 | B 站热门 | `api.bilibili.com/x/web-interface/popular` 公开接口（代理侧带 UA、缓存 15 分钟） | 失败直接打开热门页 | 只取公开列表字段 `bvid/title/owner/tname/desc/rcmd_reason` | 跳过分享 / 菜单陪看打开 `https://www.bilibili.com/v/popular/all` |
 | IP 定位 | 免费 IP 定位接口（代理侧按请求 IP 查询并缓存到城市级） | Vercel 地理请求头 | 只返回城市名，不存精确位置 | 城市为空 → 省略天气 |
@@ -521,7 +522,8 @@ take top 3（未闭环且到回访窗口的事件必占 1 席，总注入数仍 
 │  ├─ proactive_log.json
 │  ├─ shown_videos.json
 │  ├─ corrections.json
-│  └─ runtime-state.json     # lastFirstActiveDate / 额度计数 / 贪睡状态 / quietUntil 等
+│  ├─ runtime-state.json     # lastFirstActiveDate / 额度计数 / 贪睡状态 / quietUntil 等
+│  └─ window-state.json      # 窗口位置 { schemaVersion, displayId, x, y }（W1 补充辅助文件，非 PRD §7.2 数据模型）
 ├─ events\events-YYYY-MM.jsonl   # 本地埋点，按月分文件，仅本地
 ├─ audio_cache\<sha256>.mp3      # TTS 缓存（音色/语速变更后 key 不同自然失效，定期清理 >30 天）
 ├─ logs\app-YYYY-MM-DD.log        # 结构化日志（JSON Lines），保留 7 天/单文件 ≤5MB
@@ -540,7 +542,7 @@ take top 3（未闭环且到回访窗口的事件必占 1 席，总注入数仍 
 | `proactive_log.json` | `{ schemaVersion, items: [{ trigger_id, sent_at, responded, ignored }] }`（保留 ≥14 天用于调优与统计） |
 | `shown_videos.json` | `{ schemaVersion, items: [{ video_id, title, shown_at }] }`（读取时自动清理 >7 天） |
 | `corrections.json` | `{ schemaVersion, items: [{ id, created_at, emotion, features, applied }] }`（仅特征摘要，不含原文） |
-| `runtime-state.json` | `{ schemaVersion, lastFirstActiveDate, dailyCounters, lastOptionalAt, rhythmDowngrade, quietUntil, bedtime, followUpDelayUntil, lateNight, onboardingDone, promptVersion }` |
+| `runtime-state.json` | `{ schemaVersion, lastFirstActiveDate, dailyCounters, lastOptionalAt, rhythmDowngrade, quietUntil, bedtime, followUpDelayUntil, lateNight, onboardingDone, promptVersion, firstTalkHintShown, lastLaunchDate }`（后两项为 W1 补充：F12「按住我，说句话试试」仅一次提示 / `app_launch.firstToday` 判定） |
 | `events/events-YYYY-MM.jsonl` | 每行 `{ event, ts, props }`，事件名与属性严格按 PRD §8.2 |
 
 **原子写与恢复**（`FileStorage`）：
@@ -728,7 +730,9 @@ PRD §7.4 示例输出使用英文（`emotion: "tired"`），字段约束却列�
 **TTS 接口说明（动态与预设分开）**：
 - `GET /api/tts/preset?presetId=&rate=&v=<CONTENT_VERSION>`：`presetId` 必须在 `high-frequency.json` 白名单内（否则 400），**不接受客户端传 text**——服务端始终按当前内容表取文案，防止白名单被当作任意文本的免费 TTS 通道。`v` 只作 **CDN 缓存失效参数**、不与当前版本做严格相等校验（否则服务端内容升级后，旧版客户端的所有预设请求都会 400）：客户端传自带 `CONTENT_VERSION`，文案更新后 URL 变化自动绕过旧缓存、旧客户端继续命中自己版本的旧缓存；缺 `v` 时不走公共缓存（`private, no-store`）。预设句与用户无关，故用 **GET** 走 CDN 边缘缓存（Vercel 等 CDN 默认只缓存 GET/HEAD，POST 不缓存），带 `v` 时响应头 `Cache-Control: public, s-maxage=2592000, immutable`；首启预热与播放都调用此接口。**变更 `TTS_MODEL` / `TTS_VOICE` 时必须同步递增 `high-frequency.json` 的 `version`（使 `CONTENT_VERSION` 变化、URL 变化），否则 CDN 上的旧音色缓存不会失效。**
 - `POST /api/tts`：只处理动态文本 `{ text, rate? }`，校验 `text` ≤60 字；响应 `Cache-Control: private, no-store`，只返回音频；客户端按 `sha256(text|音色配置|rate)` 写入本地 `audio_cache/` 复用；服务端不落文本、不持久缓存动态内容（保护隐私）。
-- 语速映射 `slow=0.9 / normal=1.0 / fast=1.1`；MVP 音色固定为服务端 `TTS_VOICE`（PRD 默认“温柔软糯”对应预设，上线前试听定稿），不接受客户端指定 voice（后续多音色版本再加白名单字段）。
+- 语速映射 `slow=0.9 / normal=1.0 / fast=1.1`；MVP 音色固定为服务端 `TTS_VOICE`（S3 定稿：音色设计 gulu10「奶声小宝宝·慢吞吞」原版默认参数 `cosyvoice-v3-flash-vd-gulu10-be536148d48f4f58a5914927171d2141`；PRD 默认“温柔软糯”即此音色；该 voice_id 与百炼账号/模型绑定，换账号需按同描述重建），不接受客户端指定 voice（后续多音色版本再加白名单字段）。
+
+**ASR 接口说明（S2/S3 实测）**：S3 定稿 `qwen3-asr-flash`（OpenAI 兼容 `chat/completions` + `input_audio` data URI）。它**不返回 confidence 与词级时间戳**（annotations 仅有 language/emotion），因此响应契约中 `confidence` / `words` 允许为 `null`，语速优先用 ASR 文本字数/秒计算；声学四元组经验阈值需在 F2 用真人样本校准（先裁剪首尾静音再算停顿/语速；S2 实测 6/6 真人音高起伏均判 high、突发近似语速偏低，音量阈值合理）；`paraformer-v2` 为异步任务需公网 URL，仅记录备选。
 
 **GET /api/weather 说明**：
 - 天气单独成接口，是为了让首气泡 1.5s 的硬截止不被热门接口拖慢：客户端与 `/api/briefing` **并行**请求，请求本身不因 1.5s 取消——1.5s 内返回则把天气并入首气泡，1.5–5s 返回则并入第二气泡，5s 未返回则取消请求并省略。
@@ -940,7 +944,7 @@ GLPet_Project/
 | `LLM_TEMPERATURE` / `LLM_MAX_TOKENS` / `LLM_TIMEOUT_MS` | PRD §7.4 固定值；`LLM_TIMEOUT_MS` 为服务端上游超时，按 §4.4 略小于客户端 deadline | `0.7` / `150` / `7200` |
 | `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` | 备选 LLM | 可选 |
 | `ASR_PROVIDER` / `TTS_PROVIDER` | `dashscope` \| `volc` \| `mock` | `dashscope` |
-| `ASR_MODEL` / `ASR_TIMEOUT_MS` / `TTS_TIMEOUT_MS` | 识别/合成模型与上游超时（§4.4） | 如 `paraformer-v2` / `4500` / `7500` |
+| `ASR_MODEL` / `ASR_TIMEOUT_MS` / `TTS_TIMEOUT_MS` | 识别/合成模型与上游超时（§4.4） | `qwen3-asr-flash`（S3 定稿）/ `4500` / `7500` |
 | `VOLC_ACCESS_KEY` / `VOLC_SECRET_KEY` | 火山引擎 ASR/TTS 备选凭证（启用 `ASR_PROVIDER=volc` 或 `TTS_PROVIDER=volc` 时必填） | 可选 |
 | `TTS_MODEL` / `TTS_VOICE` / `TTS_DEFAULT_RATE` | 合成模型 ID、音色 ID（试听后定稿）、默认语速 | CosyVoice 模型 ID / 音色 ID / `0.9` |
 | `WEATHER_PROVIDER` / `WEATHER_API_KEY?` | `open-meteo` \| `qweather` | `open-meteo` |
@@ -966,7 +970,7 @@ GLPet_Project/
 | 标签页 | 默认值 |
 |---|---|
 | 偏好 | 称呼 空（显示“你”）；城市 自动（IP 定位，可手改）；大小 中 140px；始终置顶 开；开机自启动 开；减弱动效 关；自动夜览（22:30–06:30）开 |
-| 声音 | 语音回应 开；音量 80；语速 慢 0.9×；音色 温柔软糯；音效 开 / 60%；陪看时说话 关；打字也朗读 开 |
+| 声音 | 语音回应 开；音量 80；语速 慢 0.9×；音色 温柔软糯（S3 定稿：音色设计 gulu10）；音效 开 / 60%；陪看时说话 关；打字也朗读 开 |
 | 陪伴与主动 | 主动关心节奏 标准；开机小报 开；未闭环回访 开；勿扰 23:30–08:00；睡前提醒 开 / 23:30；深夜刷视频提醒 开；久坐提醒 开（仅 `FF_SEDENTARY` 启用时显示该行）；安静 1 小时（按钮） |
 | 记忆与隐私 | 允许咕噜记住我 开；`raw_text_optional` 关；允许感知我在用什么软件 开；数据存储说明；麦克风说明 + 系统权限入口 |
 | 关于 | 版本号、免责声明、导出本地使用统计、重置所有设置（匿名反馈等为后续版本） |
@@ -1003,6 +1007,18 @@ GLPet_Project/
 | 内容初版 | 人设 Prompt v1、台词库初版（含 8 类兜底各 ≥3 条）、禁忌词、动作映射、`check-content.ts` 接入 CI | 内容校验通过 |
 | 并行（非工程） | 用户访谈 3–5 人、一页纸、人设灵魂、视觉设定 | 访谈结论回写需求假设 |
 | 周末验收 | 演示透明桌宠全部 L1 互动 | **L0–L1 达成** |
+
+#### 7.2.1 W1 Day 3–5 实施记录（2027-01-02）
+
+> 交接与验证细节见 `docs/w1-进展与交接.md`。W1 产出：L0–L1 可演示、`pnpm test` 144 用例全绿、`check:content` / lint / typecheck / format / build / check:bundle-size / check:secrets 全过、W1 桌面自检 27/27。
+
+- **工程骨架**：`packages/shared`（constants 补全 PRD 数字、设置 / 状态 / 效果 / 事件 / 内容 / 存储 / chat 等 Zod Schema）、`packages/content`（4 个台词 JSON + 2 个 Prompt + 8 个规则 JSON，纯数据）、`packages/core`（ports / utils / settings / flags / XState v5 `petMachine` / onboarding / telemetry / dialogue 兜底与气泡字数 / `CoreRuntime`）、`packages/ui`（tokens + 字体子集 + 组件 + `PetApp` + `DesignDemo`）、`apps/web-demo`（骨架 + 设计系统演示页）、`scripts/check-content.ts`、`scripts/check-bundle-size.ts`、`scripts/check-secrets.ts`、`.github/workflows/ci.yml`。
+- **F1 咕噜本体**：`PetSprite` 200×200 SVG 8 表情（idle / happy / comfort / curious / wronged / sleepy / sign / sleeping），呼吸 10s（4s 吸 + 6s 呼）、眨眼 3–6s（120ms）、视线跟随、20–40s 加权小动作、15 分钟打盹、悬停耳朵微动、拖拽摆动、落地 Q 弹、ignored 2s 垂耳；手势纯函数识别器（单击 <0.4s 且 <8px / 双击 350ms / 长按 ≥0.4s / 拖动 >8px 且不录音 / 倾听后拖出 80px 或右键取消）；快捷菜单、三档尺寸（快照驱动 CSS 尺寸）、始终置顶、位置记忆与 clamp、托盘（左键显隐 + 右键菜单）、单实例锁；正式主窗与 S1/S2 预研入口并存。
+- **XState 状态机**：`behaviorState` 14 态（含 startup 过渡态）+ `overlayState` + `online` 正交标志；优先级/打断规则硬编码进迁移表与 guard（点击咕噜停 TTS、进入倾听前停 TTS、拖动中不录音、举牌超时 → ignored 2s、overlay 互斥等），状态迁移表单测全覆盖（假时钟）。
+- **F12 首次引导**：3 步主引导气泡 + 免责声明一行 + 可选步骤（称呼 ≤8 字 / 城市 ≤20 字，可跳过；30s 无操作自动结束）+ 完成后一次「按住我，说句话试试」；不点按钮按气泡停留自然推进，不阻塞；**不在引导里申请麦克风权限**；可选步骤打开时临时可聚焦，关闭后恢复不抢焦点。
+- **内容初版**：8 类兜底各 3 条（共 24 条）、时段问候 / 祝福 / 小报模板、被摸 / 菜单 / 引导 / Toast / 共练 / 睡前 / 危机 / 占位等固定文案（141 条台词）、高频预设 23 条、`banned-phrases` 8 类、`crisis-keywords` 3 组（含 allowlist 负例自检）、`hotlines`（12356，**尚未人工核实，上线前必须核实并填 verifiedAt**）、`actions` 13 动作 → 8 表情 / 音效映射、`enums.zh-CN` 覆盖全部枚举 code、`proactive-rules` / `foreground-rules` / `bilibili-filter` 与 constants 一致性由 `check-content` 校验。
+- **W1 占位（W2 替换）**：语音链路未接入——有效倾听后 `CoreRuntime` 600ms 后返回本地「平静」兜底气泡并发出 `tts/speak`；renderer 用 Web Audio 合成占位音效与占位 TTS（`packages/ui/src/audio/placeholder-audio.ts`），用于 F1 验收 4「点击咕噜停止 TTS」的占位验证。W2 接入真实 ASR/LLM/TTS 时替换 `startPlaceholderReply` 与 placeholder-audio。
+- **W1 新增口径**：`data/window-state.json`（窗口位置，见 §3.10）；`runtime-state.json` 增 `firstTalkHintShown` / `lastLaunchDate`；`CoreRuntime` 注入 XState 时钟（同一 `ClockPort`，测试可假时钟精确推进）；视图状态用 React 本地状态；动画用 CSS transform/opacity（暂未引入 motion/Zustand）。
 
 ### 7.3 W2：感知与对话（L2 → L3）
 
@@ -1097,10 +1113,12 @@ GLPet_Project/
 | production | 面试与试用 | `api.<domain>`（Vercel 生产）或国内托管 | `demo.<domain>`（Vercel 静态 + HTTPS，麦克风可用） | 安装包内默认 `VITE_API_BASE_URL=https://api.<domain>` |
 
 - 域名需自有并提前解析；Web 演示必须 HTTPS（浏览器麦克风权限要求）。
-- 国内网络可达性是关键：**W1 预研 S5 就从国内网络实测 Vercel**；W2 结束做决策点——若不稳定，启动阿里云函数计算（香港或内地；内地需 ICP 备案）部署同一 Hono 应用，并只改桌面/Web 的 `VITE_API_BASE_URL`，接口契约不变；Web 演示可托管在对象存储 + CDN（同样需 HTTPS）。
+- 国内网络可达性是关键：**S5（2027-01-01）实测结论**：Vercel 注册被手机号验证拦截（+86 收不到短信）且 `*.vercel.app` 国内不稳 → 启用备选**阿里云函数计算 FC**（华南1 深圳，事件函数 / Node.js 20 / `index.handler` / HTTP 触发器无需认证）。已上线最小服务 `gulu-server`（`https://gulu-server-hgwogazwlp.cn-shenzhen.fcapp.run`，国内访问 77–95ms、均值 ≈89ms）。FC 注意：默认域名强制 `Content-Disposition: attachment`（浏览器直接打开变下载；程序调用不受影响；正式浏览器访问需自定义域名 + 备案）；默认域名网关会对任意 Origin 回显 CORS 头（当前无 Cookie/鉴权、key 不在客户端，可控；上线前处理）；运行时 event 为 Buffer/JSON 字符串（`apps/server/src/fc.ts` 已归一化）；改代码需 `pnpm --filter @gulu/server build` 出 zip 后在 FC 控制台「代码 → 上传 zip → 保存并部署」。Web 演示可托管在对象存储 + CDN（同样需 HTTPS）。
 - 降级开关：代理侧环境变量可临时关闭某能力（如 TTS 上游故障时，客户端本来就有兜底，无需远程开关）。
 
 ### 8.2 代理服务部署（Vercel 主 + 国内备选）
+
+> **S5 实测修订（2027-01-01）**：主用部署改为阿里云函数计算 FC（见 §8.1）；Vercel 方案因注册受阻与国内访问不稳暂不采用。`apps/server` 已内置 `scripts/build-fc.mjs` 产出 FC zip（`dist/index.js` + `dist/gulu-server-fc.zip`），接口契约不变，后续仍可按本节 Vercel 步骤平迁。
 
 **Vercel（主）**：
 1. 仓库导入 Vercel，Root Directory 设为 `apps/server`；Framework 选 Other；Node.js 20+。

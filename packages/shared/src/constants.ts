@@ -146,3 +146,120 @@ export const DOZE_IDLE_MS = 15 * 60 * 1000
 export const BREATHING_INHALE_MS = 4000
 export const BREATHING_EXHALE_MS = 6000
 export const BREATHING_ROUNDS = 3
+
+// ---------------------------------------------------------------------------
+// 咕噜本体与互动（PRD §4.4 / §4.6 / F1 / F12）
+// ---------------------------------------------------------------------------
+
+/** 启动探头伸懒腰 1.5 秒后进入待机或引导（PRD §4.6 状态机「启动」） */
+export const STARTUP_INTRO_MS = 1500
+/** 被摸（petted）1.5 秒后回待机（PRD §4.6） */
+export const PETTED_DURATION_MS = 1500
+/** 小委屈（ignored）垂下耳朵 2 秒后自己蹲到一边待机（PRD §4.6） */
+export const IGNORED_DURATION_MS = 2000
+/** 单击被摸时 30% 概率冒一句（PRD F1 手势定义） */
+export const PETTING_SPEECH_PROBABILITY = 0.3
+/** 眨眼：每 3–6 秒随机一次，每次 120ms（PRD §4.4 组件规范） */
+export const BLINK_MIN_INTERVAL_MS = 3000
+export const BLINK_MAX_INTERVAL_MS = 6000
+export const BLINK_DURATION_MS = 120
+/** 待机小动作：每 20–40 秒按权重做一次（PRD §4.6 / 实现方案 §3.4） */
+export const IDLE_ACTION_MIN_INTERVAL_MS = 20000
+export const IDLE_ACTION_MAX_INTERVAL_MS = 40000
+/** 一次性动作（挥手/跳/转圈/歪头等）视觉持续时长（实现约定） */
+export const PET_ONESHOT_ACTION_MS = 900
+/** 落地 Q 弹压缩动画时长（实现约定） */
+export const PET_LANDING_BOUNCE_MS = 320
+/** 倾听取消手势：拖出 80px 或右键（PRD §4.4 倾听浮层） */
+export const LISTENING_CANCEL_DISTANCE_PX = 80
+/** 打字输入面板：宽 240px、1–3 行自适应（PRD §4.4） */
+export const INPUT_PANEL_WIDTH = 240
+export const INPUT_PANEL_MAX_LINES = 3
+/** 气泡逐字显示步进（实现约定，落在「气泡渲染 ≤100ms」与「逐字 ≤100ms」预算内） */
+export const BUBBLE_TYPING_STEP_MS = 40
+/** Toast 位于咕噜上方，宽 ≤240px，3 秒自动消失（PRD §4.4） */
+export const TOAST_MAX_WIDTH = 240
+export const TOAST_DURATION_MS = 3000
+/** 专属称呼最多 8 个字（PRD F11「它怎么叫你」） */
+export const NICKNAME_MAX_CHARS = 8
+/** 首次引导：3 步主引导 + 1 步可选（PRD F12） */
+export const ONBOARDING_MAIN_STEPS = 3
+export const ONBOARDING_TOTAL_STEPS = 4
+
+// ---------------------------------------------------------------------------
+// 主动引擎（PRD F4 / F5 / F6 / F9 / F7 / 实现方案 §3.5）
+// ---------------------------------------------------------------------------
+
+/** 勿扰时段默认 23:30–08:00（PRD F11 / F4） */
+export const DND_DEFAULT_START = '23:30'
+export const DND_DEFAULT_END = '08:00'
+/** 安静 1 小时（PRD F4；优先级最高，压制全部主动） */
+export const QUIET_HOURS_MS = 60 * 60 * 1000
+/** 用户在场判定：系统空闲 < 120 秒（实现方案 §3.9） */
+export const USER_ACTIVE_IDLE_MAX_SEC = 120
+/** 未闭环回访：due = max(created+12h, 次日 10:00)，expires = created+36h，仅 10:00–21:00（PRD F3 / 实现方案 §3.5） */
+export const FOLLOW_UP_DELAY_HOURS = 12
+export const FOLLOW_UP_EXPIRE_HOURS = 36
+export const FOLLOW_UP_EARLIEST_HOUR = 10
+export const FOLLOW_UP_LATEST_HOUR = 21
+/** 开机小报与回访撞车：先小报，回访顺延 60 分钟（实现方案 §3.5） */
+export const FOLLOW_UP_DELAY_AFTER_BRIEFING_MS = 60 * 60 * 1000
+/** 深夜刷视频：23:00–02:00 窗口内评估；连续视频 ≥40 分钟；切换容忍 ≤3 分钟；每晚 ≤2 次且间隔 ≥90 分钟（PRD F6 / 实现方案 §3.5） */
+export const LATE_NIGHT_START_HOUR = 23
+export const LATE_NIGHT_END_HOUR = 2
+export const LATE_NIGHT_VIDEO_CONTINUOUS_MS = 40 * 60 * 1000
+export const FOREGROUND_SWITCH_TOLERANCE_MS = 3 * 60 * 1000
+export const LATE_NIGHT_MAX_PER_NIGHT = 2
+export const LATE_NIGHT_MIN_INTERVAL_MS = 90 * 60 * 1000
+/** 睡前仪式：默认 23:30；贪睡 10 分钟仅一次；到点不在则 30 分钟内首次活跃补发（PRD F9 / 实现方案 §3.5） */
+export const BEDTIME_DEFAULT_TIME = '23:30'
+export const BEDTIME_SNOOZE_MS = 10 * 60 * 1000
+export const BEDTIME_CATCH_UP_WINDOW_MS = 30 * 60 * 1000
+/** 主动节奏额度：少 2 次/120 分钟；标准 4 次/60 分钟；多 6 次/45 分钟（只统计可选主动，实现方案 §3.5） */
+export const PROACTIVE_RHYTHM_QUOTA = {
+  low: { dailyOptionalMax: 2, minIntervalMs: 120 * 60 * 1000 },
+  standard: { dailyOptionalMax: 4, minIntervalMs: 60 * 60 * 1000 },
+  high: { dailyOptionalMax: 6, minIntervalMs: 45 * 60 * 1000 },
+} as const
+/** 连续 2 次忽略自动降一档节奏（PRD F4） */
+export const PROACTIVE_IGNORE_DOWNGRADE_COUNT = 2
+/** 久坐（P1）：工作学习连续 60 分钟，每日 ≤2 次、间隔 ≥90 分钟（实现方案 §3.5） */
+export const SEDENTARY_CONTINUOUS_MS = 60 * 60 * 1000
+export const SEDENTARY_DAILY_MAX = 2
+export const SEDENTARY_MIN_INTERVAL_MS = 90 * 60 * 1000
+
+// ---------------------------------------------------------------------------
+// 夜览 / 陪看 / B 站（PRD F10 / F7 / F5 / 实现方案 §3.12）
+// ---------------------------------------------------------------------------
+
+/** 夜览自动切换时段 22:30–06:30（PRD F10） */
+export const NIGHT_VIEW_START = '22:30'
+export const NIGHT_VIEW_END = '06:30'
+/** 陪看 B 站：开场 30s 静默；之后 ≥60s 间隔最多 3 条；离开视频页连续 2 分钟或满 90 分钟自动退出（PRD F7） */
+export const WATCH_OPENING_SILENCE_MS = 30 * 1000
+export const WATCH_COMMENT_INTERVAL_MS = 60 * 1000
+export const WATCH_MAX_COMMENTS = 3
+export const WATCH_LEAVE_GRACE_MS = 2 * 60 * 1000
+export const WATCH_MAX_DURATION_MS = 90 * 60 * 1000
+/** shown_videos 7 天内不重复展示（PRD F5 / 实现方案 §3.10） */
+export const SHOWN_VIDEOS_RETENTION_DAYS = 7
+/** B 站热门服务端 / CDN 缓存 15 分钟（实现方案 §4.2 / .env.example） */
+export const BILIBILI_CACHE_TTL_MS = 900000
+
+// ---------------------------------------------------------------------------
+// 数据存储（实现方案 §3.10 / §3.11）
+// ---------------------------------------------------------------------------
+
+/** 每个 data/*.json 顶层 schemaVersion（W1 初版 = 1） */
+export const STORAGE_SCHEMA_VERSION = 1
+/** 事件文件按月轮转 events/events-YYYY-MM.jsonl */
+export const EVENTS_FILE_PREFIX = 'events-'
+/** 日志保留 7 天 / 单文件 ≤5MB（实现方案 §3.10） */
+export const LOG_RETENTION_DAYS = 7
+export const LOG_MAX_FILE_BYTES = 5 * 1024 * 1024
+/** 原子写遇到 EPERM/EBUSY 时重试 3 次、间隔 50ms（实现方案 §3.10） */
+export const ATOMIC_WRITE_RETRIES = 3
+export const ATOMIC_WRITE_RETRY_DELAY_MS = 50
+
+/** 首次引导可选步骤（称呼/城市）无操作时自动结束引导，避免阻塞（PRD F12「不点按钮自然消失」） */
+export const ONBOARDING_OPTIONAL_AUTO_DONE_MS = 30000

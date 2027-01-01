@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0",
+  "note": "主动引擎触发参数（实现方案 §3.5，可调；数值须与 packages/shared/src/constants.ts 保持一致，check-content 校验）。",
+  "rhythm": {
+    "low": { "dailyOptionalMax": 2, "minIntervalMin": 120 },
+    "standard": { "dailyOptionalMax": 4, "minIntervalMin": 60 },
+    "high": { "dailyOptionalMax": 6, "minIntervalMin": 45 }
+  },
+  "briefing": { "dailyMax": 1, "fixed": true },
+  "followUp": {
+    "delayHours": 12,
+    "earliestLocalHour": 10,
+    "latestLocalHour": 21,
+    "expireHours": 36,
+    "maxPerEvent": 1,
+    "countsTowardQuota": true,
+    "delayAfterBriefingMin": 60
+  },
+  "lateNight": {
+    "startHour": 23,
+    "endHour": 2,
+    "continuousVideoMin": 40,
+    "toleranceSwitchMin": 3,
+    "maxPerNight": 2,
+    "minIntervalMin": 90,
+    "countsTowardQuota": true
+  },
+  "bedtime": {
+    "defaultTime": "23:30",
+    "snoozeMin": 10,
+    "snoozeMax": 1,
+    "catchUpWindowMin": 30,
+    "countsTowardQuota": false
+  },
+  "sedentary": {
+    "enabled": false,
+    "continuousWorkMin": 60,
+    "dailyMax": 2,
+    "minIntervalMin": 90,
+    "countsTowardQuota": true
+  },
+  "dnd": { "start": "23:30", "end": "08:00" },
+  "quietHours": 1,
+  "ignoreDowngradeAfter": 2,
+  "userActiveIdleMaxSec": 120
+}

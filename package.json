@@ -22,7 +22,11 @@
     "spike:s3:tts-design": "tsx scripts/spike/s3/run-tts-design.ts",
     "spike:s3:tts-qwen": "tsx scripts/spike/s3/run-tts-qwen.ts",
     "spike:s2:asr-server": "tsx scripts/spike/s2/asr-dev-server.ts",
-    "dev:server": "pnpm --filter @gulu/server dev"
+    "dev:server": "pnpm --filter @gulu/server dev",
+    "dev:web": "pnpm --filter @gulu/web-demo dev",
+    "check:content": "tsx scripts/check-content.ts",
+    "check:bundle-size": "tsx scripts/check-bundle-size.ts",
+    "check:secrets": "tsx scripts/check-secrets.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -36,7 +40,7 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2",
-    "@gulu/shared": "workspace:*",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "@gulu/shared": "workspace:*"
   }
 }

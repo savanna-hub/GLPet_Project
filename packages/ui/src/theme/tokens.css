@@ -1,3 +1,14 @@
+/* 标题字体子集：霞鹜文楷 Lite（OFL 许可），仅包含界面与内容包用字（~190KB woff2）
+ * 生成方式：lxgw-wenkai-lite-webfont 子集合并 + fontTools 裁剪；标题用 --font-display，
+ * 正文与按钮使用系统黑体 --font-body。字体全部本地打包，不引 CDN（实现方案 §3.11）。 */
+@font-face {
+  font-family: 'LXGW WenKai';
+  src: url('../assets/fonts/lxgw-wenkai-lite-subset.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* 「咕噜」设计 Token —— 对应 PRD §4.5 视觉规范（颜色 / 字体 / 圆角 / 间距 / 动效） */
 :root {
   /* 色彩 */

@@ -1,0 +1,68 @@
+{
+  "version": "1.0.0",
+  "note": "动作枚举 → 表情 / 动作 / 音效映射（PRD §7.4 action 枚举 / 实现方案 §3.12）。expression 必须属于 PetSprite 的 8 表情。",
+  "expressions": ["idle", "happy", "comfort", "curious", "wronged", "sleepy", "sign", "sleeping"],
+  "actions": [
+    { "code": "none", "expression": "idle", "motion": "none", "sfx": null, "label": "无动作" },
+    { "code": "wave", "expression": "happy", "motion": "wave", "sfx": null, "label": "挥挥手" },
+    {
+      "code": "jump_happy",
+      "expression": "happy",
+      "motion": "jump_happy",
+      "sfx": "boop",
+      "label": "开心跳两下"
+    },
+    { "code": "spin", "expression": "happy", "motion": "spin", "sfx": null, "label": "转圈圈" },
+    {
+      "code": "head_tilt",
+      "expression": "curious",
+      "motion": "head_tilt",
+      "sfx": null,
+      "label": "歪头"
+    },
+    {
+      "code": "approach_comfort",
+      "expression": "comfort",
+      "motion": "approach_comfort",
+      "sfx": null,
+      "label": "靠近贴贴"
+    },
+    {
+      "code": "ear_drop",
+      "expression": "comfort",
+      "motion": "ear_drop",
+      "sfx": null,
+      "label": "耳朵微垂"
+    },
+    { "code": "cling", "expression": "comfort", "motion": "cling", "sfx": "purr", "label": "贴贴" },
+    {
+      "code": "sit_close",
+      "expression": "comfort",
+      "motion": "sit_close",
+      "sfx": null,
+      "label": "安静坐近"
+    },
+    {
+      "code": "step_back",
+      "expression": "idle",
+      "motion": "step_back",
+      "sfx": null,
+      "label": "后退半步"
+    },
+    {
+      "code": "offer_sign",
+      "expression": "sign",
+      "motion": "offer_sign",
+      "sfx": "wood",
+      "label": "举起小牌子"
+    },
+    {
+      "code": "sleepy",
+      "expression": "sleepy",
+      "motion": "sleepy",
+      "sfx": "yawn",
+      "label": "打哈欠"
+    },
+    { "code": "nod", "expression": "idle", "motion": "nod", "sfx": null, "label": "点点头" }
+  ]
+}

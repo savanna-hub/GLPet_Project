@@ -1,0 +1,186 @@
+/* 设计系统演示页样式（Demonstration only；实际组件样式在 pet.css） */
+.design-demo {
+  min-height: 100vh;
+  padding: 28px 32px 48px;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  box-sizing: border-box;
+}
+
+.design-demo * {
+  box-sizing: border-box;
+}
+
+.design-demo__header h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.design-demo__header p {
+  margin: 0 0 20px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.design-demo__section {
+  margin-bottom: 28px;
+  padding: 18px 20px;
+  background: var(--bubble);
+  border: 1px solid var(--bubble-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+
+.design-demo__section h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.design-demo__grid {
+  display: grid;
+  gap: 12px;
+}
+
+.design-demo__grid--expr {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.design-demo__tile {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  background: var(--cream);
+  border: 1px solid var(--oat);
+  border-radius: 16px;
+}
+
+.design-demo__tile figcaption {
+  font-size: 12px;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.design-demo__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.design-demo__sizes {
+  margin-top: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.design-demo__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.design-demo__bubble-stage {
+  margin-top: 14px;
+  position: relative;
+  min-height: 120px;
+  padding: 16px 0;
+  display: flex;
+  justify-content: center;
+  background: var(--cream);
+  border: 1px dashed var(--oat);
+  border-radius: 16px;
+}
+
+.design-demo__bubble-stage .gulu-bubble-anchor {
+  position: static;
+  transform: none;
+}
+
+.design-demo__grid--widgets {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.design-demo__widget {
+  position: relative;
+  min-height: 150px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--cream);
+  border: 1px solid var(--oat);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.design-demo__widget--menu {
+  min-height: 360px;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.design-demo__widget--menu .gulu-menu {
+  position: absolute;
+  left: 28px;
+  top: 20px;
+}
+
+.design-demo__widget--toast .gulu-toast {
+  position: static;
+  transform: none;
+}
+
+.design-demo__caption {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.design-demo__swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.design-demo__swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--cream);
+  border: 1px solid var(--oat);
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.design-demo__swatch-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--bubble-border);
+  flex: 0 0 auto;
+}
+
+.design-demo__swatch-name {
+  font-weight: 600;
+}
+
+.design-demo__note {
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}

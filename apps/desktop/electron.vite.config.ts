@@ -30,7 +30,7 @@ function cspPlugin(): Plugin {
 export default defineConfig({
   main: {
     // @gulu/shared 是 TS 源码包（无构建产物），必须打进 bundle 而不是外部化
-    plugins: [externalizeDepsPlugin({ exclude: ['@gulu/shared'] })],
+    plugins: [externalizeDepsPlugin({ exclude: ['@gulu/shared', '@gulu/content', '@gulu/core'] })],
   },
   preload: {
     plugins: [externalizeDepsPlugin({ exclude: ['@gulu/shared'] })],

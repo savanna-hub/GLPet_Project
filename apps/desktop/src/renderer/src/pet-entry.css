@@ -31,3 +31,13 @@ button:focus-visible {
   outline: 2px solid var(--peach);
   outline-offset: 2px;
 }
+
+/* 设计系统演示页（?mode=ui-demo）：允许滚动查看全部演示 */
+html.demo-mode,
+html.demo-mode body,
+html.demo-mode #root {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+  background: var(--cream);
+}

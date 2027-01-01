@@ -1,0 +1,14 @@
+{
+  "name": "@gulu/content",
+  "version": "0.0.0",
+  "private": true,
+  "description": "咕噜内容包：台词库 / Prompt / 规则（纯数据，版本化；改文案不改代码）",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./lines/*": "./lines/*",
+    "./rules/*": "./rules/*",
+    "./prompts/*": "./prompts/*",
+    "./package.json": "./package.json"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "version": "1.0.0",
+  "note": "禁忌表达（PRD §3.2 / 实现方案 §3.12）：服务端后置校验 + check-content CI 双重把关。pattern.type = keyword（子串匹配）| regex（JS 正则，忽略大小写）。",
+  "categories": [
+    {
+      "id": "fake_empathy",
+      "label": "假共情",
+      "patterns": [
+        { "type": "keyword", "value": "我完全理解你的感受" },
+        { "type": "keyword", "value": "我完全能理解你的感受" },
+        { "type": "keyword", "value": "我懂你的全部感受" }
+      ]
+    },
+    {
+      "id": "preach",
+      "label": "说教与命令",
+      "patterns": [
+        { "type": "keyword", "value": "你应该" },
+        { "type": "keyword", "value": "你不应该" },
+        { "type": "keyword", "value": "你必须" },
+        { "type": "keyword", "value": "你要振作起来" },
+        { "type": "keyword", "value": "你要坚强" }
+      ]
+    },
+    {
+      "id": "self_reference",
+      "label": "自我指认",
+      "patterns": [
+        { "type": "regex", "value": "作为\\s*(一个)?\\s*AI" },
+        { "type": "keyword", "value": "我是AI" },
+        { "type": "keyword", "value": "我是 AI" }
+      ]
+    },
+    {
+      "id": "medical",
+      "label": "诊断与医疗词",
+      "patterns": [
+        { "type": "keyword", "value": "抑郁症" },
+        { "type": "keyword", "value": "焦虑症" },
+        { "type": "keyword", "value": "你这是抑郁" },
+        { "type": "keyword", "value": "你这是焦虑" },
+        { "type": "keyword", "value": "吃点药" },
+        { "type": "keyword", "value": "吃药就好了" },
+        { "type": "regex", "value": "你(这|得的)?是.*(抑郁|焦虑)症" }
+      ]
+    },
+    {
+      "id": "emotional_blackmail",
+      "label": "情感绑架",
+      "patterns": [
+        { "type": "keyword", "value": "你不理我我会难过" },
+        { "type": "keyword", "value": "没有我你怎么办" },
+        { "type": "keyword", "value": "别不理我" }
+      ]
+    },
+    {
+      "id": "exclusive",
+      "label": "排他性话术",
+      "patterns": [
+        { "type": "keyword", "value": "只有我最懂你" },
+        { "type": "keyword", "value": "只有我懂你" },
+        { "type": "keyword", "value": "别去找别人" }
+      ]
+    },
+    {
+      "id": "fake_perception",
+      "label": "假装感知",
+      "patterns": [
+        { "type": "keyword", "value": "我看到你笑了" },
+        { "type": "keyword", "value": "我看到你哭了" },
+        { "type": "keyword", "value": "我看到你的屏幕" },
+        { "type": "regex", "value": "我看到你(笑|哭)了" },
+        { "type": "regex", "value": "我(能)?看到你的屏幕" }
+      ]
+    },
+    {
+      "id": "improper_address",
+      "label": "称呼失当",
+      "patterns": [
+        { "type": "keyword", "value": "主人" },
+        { "type": "keyword", "value": "您" }
+      ]
+    }
+  ]
+}

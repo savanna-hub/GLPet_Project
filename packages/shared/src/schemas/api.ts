@@ -20,3 +20,33 @@ export const AsrResponseSchema = z.object({
   latency_ms: z.number().nonnegative(),
 })
 export type AsrResponse = z.infer<typeof AsrResponseSchema>
+
+/** /api/weather（实现方案 §4.2）：任何失败返回 200 + { weather: null } */
+export const WeatherDataSchema = z.object({
+  city: z.string(),
+  temp_c: z.number(),
+  desc: z.string(),
+})
+export type WeatherData = z.infer<typeof WeatherDataSchema>
+
+export const WeatherResponseSchema = z.object({
+  weather: WeatherDataSchema.nullable(),
+  fetched_at: z.string(),
+})
+export type WeatherResponse = z.infer<typeof WeatherResponseSchema>
+
+/** /api/briefing（实现方案 §4.2）：B 站热门候选池（已过滤）；失败返回 200 + videos: [] */
+export const BriefingVideoSchema = z.object({
+  bvid: z.string(),
+  title: z.string(),
+  owner: z.string(),
+  tname: z.string(),
+  tag: z.string(),
+})
+export type BriefingVideo = z.infer<typeof BriefingVideoSchema>
+
+export const BriefingResponseSchema = z.object({
+  videos: z.array(BriefingVideoSchema),
+  fetched_at: z.string(),
+})
+export type BriefingResponse = z.infer<typeof BriefingResponseSchema>

@@ -1,0 +1,42 @@
+{
+  "version": "1.0.0",
+  "locale": "zh-CN",
+  "note": "时段问候（05–11 早 / 11–14 中 / 14–18 下 / 18–23 晚 / 23–05「这么晚还没睡呀。」）、祝福、开机小报模板（PRD F5）。",
+  "segments": [
+    {
+      "id": "early-morning",
+      "startHour": 5,
+      "endHour": 11,
+      "greeting": "早上好呀，新的一天开始啦。"
+    },
+    { "id": "noon", "startHour": 11, "endHour": 14, "greeting": "中午好呀，记得好好吃饭。" },
+    { "id": "afternoon", "startHour": 14, "endHour": 18, "greeting": "下午好呀，累了就歇一会儿。" },
+    { "id": "evening", "startHour": 18, "endHour": 23, "greeting": "晚上好呀，今天过得怎么样？" },
+    { "id": "late-night", "startHour": 23, "endHour": 5, "greeting": "这么晚还没睡呀。" }
+  ],
+  "blessings": [
+    { "id": "morning", "text": "早安，今天也慢慢来。" },
+    { "id": "night", "text": "晚安，做个软乎乎的梦。" },
+    { "id": "weekend", "text": "周末愉快，好好休息呀。" },
+    { "id": "new-week", "text": "新的一周，我陪你慢慢过。" }
+  ],
+  "briefing": {
+    "weather": {
+      "rain": "外面在下雨，出门记得带伞。",
+      "cold": "外面有点凉，多穿一件呀。",
+      "hot": "外面挺热的，记得喝水。",
+      "sunny": "外面阳光不错，心情也会亮一点。"
+    },
+    "weatherFallback": "今天也要照顾好自己呀。",
+    "shareTemplates": [
+      "B站今天大家在笑一只越狱失败的猫，要一起看吗？",
+      "热门里有个超好笑的新视频，一起看？",
+      "今天的热门视频看起来很有意思，要一起看吗？"
+    ],
+    "yesterdayFactTemplate": "昨天你说过「{summary}」，今天还好吗？",
+    "buttons": {
+      "watch": "一起看",
+      "later": "等会儿"
+    }
+  }
+}

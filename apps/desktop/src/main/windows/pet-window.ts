@@ -146,9 +146,8 @@ export function createPetWindow(options: PetWindowOptions): PetWindowController 
 
   win.once('ready-to-show', () => win.showInactive())
 
-  const query: Record<string, string> = {}
+  const query: Record<string, string> = { mode: options.mode }
   if (options.mode === 's2') {
-    query['mode'] = 's2'
     if (options.s2ForcedError) query['forceError'] = options.s2ForcedError
     if (options.s2SelfTest) query['synthetic'] = 'tone'
   }

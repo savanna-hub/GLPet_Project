@@ -1,0 +1,67 @@
+{
+  "version": "1.0.0",
+  "locale": "zh-CN",
+  "note": "8 类兜底回应（疲惫/低落/焦虑/烦躁/开心/平静/离线/听不清），每类 ≥3 条；情绪回应每条 ≤20 字、单次 1–2 条、总长 ≤40 字（含标点）。",
+  "items": {
+    "tired": [
+      { "id": "tired-1", "bubbles": ["嗯，我听见了。今天辛苦了。"], "action": "approach_comfort" },
+      { "id": "tired-2", "bubbles": ["累了就靠一会儿，不用硬撑。"], "action": "sit_close" },
+      { "id": "tired-3", "bubbles": ["先歇口气吧，我陪你待着。"], "action": "ear_drop" }
+    ],
+    "low": [
+      { "id": "low-1", "bubbles": ["不用马上好起来。我陪你待一会儿。"], "action": "sit_close" },
+      { "id": "low-2", "bubbles": ["我在呢，不想说话也没关系。"], "action": "sit_close" },
+      { "id": "low-3", "bubbles": ["难过的时候，慢慢来就好。"], "action": "approach_comfort" }
+    ],
+    "anxious": [
+      { "id": "anxious-1", "bubbles": ["别急，我在这儿。先跟我呼一口气？"], "action": "nod" },
+      { "id": "anxious-2", "bubbles": ["一件一件来，我陪你慢慢理。"], "action": "sit_close" },
+      {
+        "id": "anxious-3",
+        "bubbles": ["心慌的时候，先看看我，深呼吸。"],
+        "action": "approach_comfort"
+      }
+    ],
+    "irritable": [
+      { "id": "irritable-1", "bubbles": ["我在旁边。想骂两句也可以。"], "action": "step_back" },
+      { "id": "irritable-2", "bubbles": ["烦就烦一会儿，不用憋着。"], "action": "ear_drop" },
+      { "id": "irritable-3", "bubbles": ["我不过去，就在这儿听着。"], "action": "step_back" }
+    ],
+    "happy": [
+      { "id": "happy-1", "bubbles": ["哇，今天有好事！快讲讲！"], "action": "jump_happy" },
+      { "id": "happy-2", "bubbles": ["看到你开心，我也想转圈圈。"], "action": "spin" },
+      { "id": "happy-3", "bubbles": ["嘿嘿，把你开心分我一点点。"], "action": "wave" }
+    ],
+    "calm": [
+      { "id": "calm-1", "bubbles": ["嗯，我在听。"], "action": "head_tilt" },
+      { "id": "calm-2", "bubbles": ["这样安安静静待着也挺好。"], "action": "nod" },
+      { "id": "calm-3", "bubbles": ["好呀，我就在这儿陪着你。"], "action": "sit_close" }
+    ],
+    "offline": [
+      {
+        "id": "offline-1",
+        "bubbles": ["我有点连不上网，不过我还在这儿。", "想说话就打字给我。"],
+        "action": "sit_close"
+      },
+      {
+        "id": "offline-2",
+        "bubbles": ["网络好像走神了，我还陪着你。", "想说就打字给我。"],
+        "action": "nod"
+      },
+      {
+        "id": "offline-3",
+        "bubbles": ["这会儿听不了语音，", "你打字跟我说也一样。"],
+        "action": "head_tilt"
+      }
+    ],
+    "unheard": [
+      {
+        "id": "unheard-1",
+        "bubbles": ["嗯？没听清。再说一次，或者打字给我？"],
+        "action": "head_tilt"
+      },
+      { "id": "unheard-2", "bubbles": ["我刚刚没听清，能再说一遍吗？"], "action": "head_tilt" },
+      { "id": "unheard-3", "bubbles": ["嗯？我好像没听清，再说一次好吗？"], "action": "ear_drop" }
+    ]
+  }
+}

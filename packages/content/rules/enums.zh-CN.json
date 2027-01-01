@@ -1,0 +1,90 @@
+{
+  "version": "1.0.0",
+  "note": "英文枚举 code → 中文展示映射（实现方案 §3.12）。必须覆盖 packages/shared 中声明的全部枚举 code，无遗漏。",
+  "enums": {
+    "emotion": {
+      "calm": "平静",
+      "happy": "开心",
+      "tired": "疲惫",
+      "low": "低落",
+      "anxious": "焦虑",
+      "irritable": "烦躁",
+      "unknown": "未知"
+    },
+    "confidence": { "high": "高", "medium": "中", "low": "低" },
+    "action": {
+      "none": "无动作",
+      "wave": "挥挥手",
+      "jump_happy": "开心跳两下",
+      "spin": "转圈圈",
+      "head_tilt": "歪头",
+      "approach_comfort": "靠近贴贴",
+      "ear_drop": "耳朵微垂",
+      "cling": "贴贴",
+      "sit_close": "安静坐近",
+      "step_back": "后退半步",
+      "offer_sign": "举起小牌子",
+      "sleepy": "打哈欠",
+      "nod": "点点头"
+    },
+    "invite_type": { "breathing": "呼吸共练", "talk_more": "想多说说" },
+    "memory_write_type": { "mood_event": "情绪事件", "fact": "事实记忆" },
+    "severity": { "normal": "普通", "concern": "留意", "crisis": "危机" },
+    "scene": { "emotion_reply": "情绪回应", "guide": "引导提示", "briefing": "开机小报" },
+    "mood_source": { "voice": "语音", "text": "打字" },
+    "crisis_source": {
+      "local_keyword": "本地关键词",
+      "server_keyword": "服务端关键词",
+      "model": "模型判定"
+    },
+    "follow_up_result": {
+      "better": "好一点了",
+      "still_low": "还是有点难受",
+      "ignored": "没回应",
+      "timeout": "已过期"
+    },
+    "foreground_category": {
+      "video": "视频娱乐",
+      "work": "工作学习",
+      "meeting": "会议",
+      "game": "游戏",
+      "other": "其他",
+      "unknown": "未知"
+    },
+    "fallback_category": {
+      "tired": "疲惫",
+      "low": "低落",
+      "anxious": "焦虑",
+      "irritable": "烦躁",
+      "happy": "开心",
+      "calm": "平静",
+      "offline": "离线",
+      "unheard": "听不清"
+    },
+    "expression": {
+      "idle": "待机",
+      "happy": "开心",
+      "comfort": "安慰",
+      "curious": "好奇",
+      "wronged": "委屈",
+      "sleepy": "困",
+      "sign": "举牌",
+      "sleeping": "睡着"
+    },
+    "fact_category": {
+      "nickname": "称呼",
+      "preference": "偏好",
+      "person": "人物",
+      "event": "事件",
+      "taboo": "雷区"
+    },
+    "acoustic_rate": { "slow": "慢", "normal": "适中", "fast": "快" },
+    "acoustic_volume": { "low": "轻声", "normal": "适中", "high": "响亮" },
+    "acoustic_pitch_variance": { "low": "平稳", "normal": "适中", "high": "起伏大" },
+    "acoustic_pause": { "short": "连贯", "normal": "适中", "long": "停顿多" },
+    "speech_rate": { "slow": "慢 0.9×", "normal": "标准 1.0×", "fast": "快 1.1×" },
+    "proactive_rhythm": { "low": "少", "standard": "标准", "high": "多" },
+    "voice_preset": { "gentle-soft": "温柔软糯" },
+    "pet_size": { "100": "小", "140": "中", "180": "大" }
+  }
+}

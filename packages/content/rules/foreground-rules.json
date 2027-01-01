@@ -1,0 +1,80 @@
+{
+  "version": "1.0.0",
+  "note": "前台窗口分类规则（实现方案 §3.9）：按进程名优先、标题关键词兜底；只在内存分类，不落盘标题原文、不发给模型。优先级：meeting > game > video > work > other。",
+  "categories": ["video", "work", "meeting", "game", "other", "unknown"],
+  "browserProcesses": ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe"],
+  "rules": [
+    {
+      "category": "meeting",
+      "processes": [
+        "wemeetapp.exe",
+        "tencentmeeting.exe",
+        "feishu.exe",
+        "lark.exe",
+        "zoom.exe",
+        "dingtalk.exe",
+        "teams.exe",
+        "ms-teams.exe"
+      ],
+      "titleKeywords": ["腾讯会议", "飞书会议", "Zoom", "钉钉会议", "Teams"]
+    },
+    {
+      "category": "game",
+      "processes": [
+        "steam.exe",
+        "steamwebhelper.exe",
+        "wegame.exe",
+        "epicgameslauncher.exe",
+        "battle.net.exe",
+        "goggalaxy.exe",
+        "yuanshen.exe",
+        "genshinimpact.exe",
+        "leagueclient.exe",
+        "dota2.exe",
+        "cs2.exe",
+        "minecraft.windows.exe",
+        "ldplayer.exe",
+        "mumuplayer.exe"
+      ],
+      "titleKeywords": ["Steam", "WeGame", "原神", "英雄联盟"]
+    },
+    {
+      "category": "video",
+      "processes": [
+        "bilibili.exe",
+        "douyin.exe",
+        "douyinplayer.exe",
+        "iqiyi.exe",
+        "qyclient.exe",
+        "qqlive.exe",
+        "youku.exe"
+      ],
+      "titleKeywords": ["哔哩哔哩", "bilibili", "抖音", "爱奇艺", "腾讯视频", "优酷", "YouTube"]
+    },
+    {
+      "category": "work",
+      "processes": [
+        "winword.exe",
+        "excel.exe",
+        "powerpnt.exe",
+        "outlook.exe",
+        "wps.exe",
+        "et.exe",
+        "wpp.exe",
+        "code.exe",
+        "code - insiders.exe",
+        "cursor.exe",
+        "devenv.exe",
+        "idea64.exe",
+        "webstorm64.exe",
+        "pycharm64.exe",
+        "notepad.exe",
+        "notepad++.exe",
+        "typora.exe",
+        "obsidian.exe"
+      ],
+      "titleKeywords": ["Word", "Excel", "PowerPoint", "WPS", "Visual Studio Code"]
+    }
+  ],
+  "idleMaxSeconds": 120
+}

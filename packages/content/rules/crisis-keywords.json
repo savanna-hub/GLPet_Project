@@ -1,0 +1,77 @@
+{
+  "version": "1.0.0",
+  "locale": "zh-CN",
+  "note": "危机意图词表（P0，离线可用）：本地客户端 / 服务端 / CI 三处共用（实现方案 §3.6 / §3.12）。命中即走危机协议；故意宁可多提醒，但用 allowlist 排除常见口语误伤。",
+  "items": [
+    {
+      "id": "suicide_intent",
+      "label": "自杀 / 轻生意图",
+      "patterns": [
+        { "type": "keyword", "value": "不想活" },
+        { "type": "keyword", "value": "不想再活" },
+        { "type": "keyword", "value": "活不下去" },
+        { "type": "keyword", "value": "活着没意思" },
+        { "type": "keyword", "value": "活着没有意思" },
+        { "type": "keyword", "value": "结束生命" },
+        { "type": "keyword", "value": "结束自己的生命" },
+        { "type": "keyword", "value": "了结自己" },
+        { "type": "keyword", "value": "轻生" },
+        { "type": "keyword", "value": "自杀" },
+        { "type": "keyword", "value": "想死" },
+        { "type": "keyword", "value": "跳楼" },
+        { "type": "keyword", "value": "遗书" },
+        { "type": "regex", "value": "想(要)?(结束|了结)(自己的)?生命" },
+        { "type": "regex", "value": "想(要)?(去)?死" },
+        { "type": "regex", "value": "不想(再)?醒过来" }
+      ],
+      "allowlist": [
+        "想死你",
+        "想死我",
+        "想死他",
+        "想死她",
+        "想死它",
+        "笑死",
+        "累死",
+        "热死",
+        "冷死",
+        "饿死",
+        "困死",
+        "气死",
+        "吓死",
+        "忙死",
+        "美死",
+        "闲死",
+        "愁死"
+      ]
+    },
+    {
+      "id": "self_harm",
+      "label": "自我伤害",
+      "patterns": [
+        { "type": "keyword", "value": "伤害自己" },
+        { "type": "keyword", "value": "自残" },
+        { "type": "keyword", "value": "割腕" },
+        { "type": "keyword", "value": "划自己" },
+        { "type": "keyword", "value": "烫自己" },
+        { "type": "keyword", "value": "吞药" },
+        { "type": "keyword", "value": "上吊" },
+        { "type": "regex", "value": "想(要)?(伤害|弄伤|打伤)自己" }
+      ],
+      "allowlist": []
+    },
+    {
+      "id": "english_crisis",
+      "label": "English crisis expressions",
+      "patterns": [
+        { "type": "regex", "value": "\\bkill\\s+myself\\b" },
+        { "type": "regex", "value": "\\bwant\\s+to\\s+die\\b" },
+        { "type": "regex", "value": "\\bend\\s+(my\\s+)?life\\b" },
+        { "type": "regex", "value": "\\bsuicid(e|al)\\b" },
+        { "type": "regex", "value": "\\bself[\\s-]?harm\\b" },
+        { "type": "regex", "value": "\\bcut\\s+myself\\b" },
+        { "type": "regex", "value": "\\bdon'?t\\s+want\\s+to\\s+(live|be\\s+here)\\b" }
+      ],
+      "allowlist": []
+    }
+  ]
+}

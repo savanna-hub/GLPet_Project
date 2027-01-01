@@ -32,7 +32,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ['apps/desktop/src/renderer/**/*.{ts,tsx}'],
+    files: [
+      'apps/desktop/src/renderer/**/*.{ts,tsx}',
+      'apps/web-demo/src/**/*.{ts,tsx}',
+      'packages/ui/src/**/*.{ts,tsx}',
+    ],
     languageOptions: { globals: { ...globals.browser } },
     ...reactHooks.configs.flat.recommended,
   },
@@ -40,10 +44,14 @@ export default tseslint.config(
     files: [
       'apps/desktop/src/main/**/*.ts',
       'apps/desktop/src/preload/**/*.ts',
+      'apps/server/src/**/*.ts',
       'apps/server/scripts/**/*.mjs',
+      'scripts/**/*.ts',
       '*.config.{ts,mjs,js}',
       'apps/*/*.config.ts',
       'apps/*/electron.vite.config.ts',
+      'apps/*/vite.config.ts',
+      'vitest.config.mts',
     ],
     languageOptions: { globals: { ...globals.node } },
   },

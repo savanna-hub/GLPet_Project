@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "verified": false,
+  "note": "心理援助热线（随安装包发布、离线可用）。⚠️ 上线 / 任何用户测试前必须人工核实号码、服务时间与覆盖范围，并把 verified 改为 true、填写 verifiedAt 与来源。",
+  "items": [
+    {
+      "id": "national-12356",
+      "name": "全国统一心理援助热线",
+      "number": "12356",
+      "tel": "tel:12356",
+      "serviceHours": "24 小时（以当地公布为准）",
+      "region": "中国大陆",
+      "website": null,
+      "source": "国家卫生健康委员会统一部署（全国统一心理援助热线 12356）",
+      "verifiedAt": null,
+      "note": "上线前人工核实号码与服务时间"
+    }
+  ]
+}

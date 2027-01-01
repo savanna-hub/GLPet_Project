@@ -1,0 +1,27 @@
+{
+  "name": "@gulu/web-demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "咕噜 Web 演示版（浏览器可体验，复用 packages/ui + packages/core；W1 先落骨架与设计系统演示页，F13 完整演示壳在 W3 接入）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@gulu/content": "workspace:*",
+    "@gulu/core": "workspace:*",
+    "@gulu/shared": "workspace:*",
+    "@gulu/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.5"
+  }
+}

@@ -227,6 +227,12 @@ importers:
 
   apps/desktop:
     dependencies:
+      '@gulu/content':
+        specifier: workspace:*
+        version: link:../../packages/content
+      '@gulu/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       '@gulu/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -284,13 +290,78 @@ importers:
         specifier: ^4.23.16
         version: 4.23.16
 
+  apps/web-demo:
+    dependencies:
+      '@gulu/content':
+        specifier: workspace:*
+        version: link:../../packages/content
+      '@gulu/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@gulu/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@gulu/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.4)
+      '@vitejs/plugin-react':
+        specifier: ^6.4.0
+        version: 6.4.0(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16))
+      vite:
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(tsx@4.23.16)
+
+  packages/content: {}
+
+  packages/core:
+    dependencies:
+      '@gulu/content':
+        specifier: workspace:*
+        version: link:../content
+      '@gulu/shared':
+        specifier: workspace:*
+        version: link:../shared
+      xstate:
+        specifier: ^5.33.5
+        version: 5.33.5
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/shared:
     dependencies:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
 
-  packages/ui: {}
+  packages/ui:
+    dependencies:
+      '@gulu/content':
+        specifier: workspace:*
+        version: link:../content
+      '@gulu/shared':
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
 
 packages:
 
@@ -2101,6 +2172,9 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
+  xstate@5.33.5:
+    resolution: {integrity: sha512-i6lL5nZqAUo98TfvOsRETUJS9tlXfcmDuNuyZyNCIR8jIdVorqoMcce5pGyWwA6g2aagtWobCrMsNbd93xgjhg==}
+
   yallist@3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
 
@@ -3890,6 +3964,8 @@ snapshots:
 
   wrappy@1.0.2:
     optional: true
+
+  xstate@5.33.5: {}
 
   yallist@3.1.1: {}
 

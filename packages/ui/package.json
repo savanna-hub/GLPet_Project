@@ -2,8 +2,27 @@
   "name": "@gulu/ui",
   "version": "0.0.0",
   "private": true,
+  "description": "咕噜 React 共享视图层（桌面端与 Web 演示共用；零 Electron 依赖）",
   "type": "module",
   "exports": {
-    "./theme/tokens.css": "./src/theme/tokens.css"
+    ".": "./src/index.ts",
+    "./theme/tokens.css": "./src/theme/tokens.css",
+    "./styles/pet.css": "./src/styles/pet.css",
+    "./styles/design-demo.css": "./src/styles/design-demo.css"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@gulu/content": "workspace:*",
+    "@gulu/shared": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1"
   }
 }
