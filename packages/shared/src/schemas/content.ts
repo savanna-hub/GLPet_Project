@@ -100,6 +100,11 @@ export const PetLinesFileSchema = z.object({
   petting: z.object({
     lines: z.array(z.string().min(1)).min(1),
   }),
+  /** 邀请按钮缺省文案（实现方案 §3.12：label ≤8 字、decline ≤6 字） */
+  inviteDefaults: z.object({
+    defaultLabel: z.string().min(1).max(8),
+    defaultDecline: z.string().min(1).max(6),
+  }),
   idleActions: z.array(IdleActionSchema).min(1),
   quickMenu: z.object({ title: z.string().min(1), items: MenuItemsTextSchema }),
   trayMenu: TrayItemsTextSchema,

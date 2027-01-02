@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
@@ -25,6 +25,12 @@ await build({
 const size = readFileSync(outfile).byteLength
 console.log(`[build-fc] dist/index.js ${(size / 1024).toFixed(1)} KB`)
 
+// 把 Prompt（纯文本）随包放到 dist/prompts/，供 index.js 在 FC 运行时读取（与源码同源）
+const promptsDir = resolve(distDir, 'prompts')
+if (existsSync(promptsDir)) rmSync(promptsDir, { recursive: true, force: true })
+cpSync(resolve(root, '../../packages/content/prompts'), promptsDir, { recursive: true })
+console.log('[build-fc] dist/prompts copied')
+
 const zipPath = resolve(distDir, 'gulu-server-fc.zip')
 if (existsSync(zipPath)) rmSync(zipPath)
 
@@ -35,13 +41,16 @@ if (process.platform === 'win32') {
     [
       '-NoProfile',
       '-Command',
-      `Compress-Archive -Path '${outfile}' -DestinationPath '${zipPath}' -Force`,
+      `Compress-Archive -Path '${outfile}','${promptsDir}' -DestinationPath '${zipPath}' -Force`,
     ],
     { stdio: 'inherit' },
   )
   zipped = result.status === 0
 } else {
-  const result = spawnSync('zip', ['-j', zipPath, outfile], { stdio: 'inherit' })
+  const result = spawnSync('zip', ['-r', zipPath, 'index.js', 'prompts'], {
+    cwd: distDir,
+    stdio: 'inherit',
+  })
   zipped = result.status === 0
 }
 if (zipped) {

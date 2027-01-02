@@ -1,21 +1,32 @@
 import { randomUUID } from 'node:crypto'
 import { performance } from 'node:perf_hooks'
 import { Hono } from 'hono'
+import type { ContentfulStatusCode } from 'hono/utils/http-status'
+import { TTS_PRESET_MEMORY_CACHE_MAX, WEATHER_CACHE_TTL_MS } from '@gulu/shared'
+import { BriefingCache, TtsPresetCache, WeatherCache } from './cache/caches'
+import type { AppContext, AppEnv } from './context'
+import { createMemoryRateLimiter, type RateLimiter } from './guard/rateLimit'
+import { handleAsr } from './handlers/asr'
+import { handleBriefing } from './handlers/briefing'
+import { handleChat } from './handlers/chat'
+import { handleTts } from './handlers/tts'
+import { handleTtsPreset } from './handlers/ttsPreset'
+import { handleWeather } from './handlers/weather'
+import { loadConfig, type ServerConfig } from './lib/env'
+import { ApiError, errorBody } from './lib/errors'
+import { createLogger, type Logger } from './lib/logger'
+import { loadPrompts, type PromptBundle } from './lib/prompts'
+import { buildProviders, type Providers } from './providers'
 
 /**
- * 咕噜轻量代理服务（W1 S5 预研最小版本；W2 扩展 /api/chat、/api/asr、/api/tts 等）。
- * 无状态、不保存任何用户数据；配合函数计算（阿里云 FC）HTTP 触发器或本地 Node 运行。
+ * 咕噜轻量代理服务（实现方案 §4）：
+ * 路由：POST /api/chat、POST /api/asr、POST /api/tts、GET /api/tts/preset、GET /api/weather、
+ *       GET /api/briefing、GET /api/health；统一错误体、X-Request-Id、白名单 CORS、分路由限流。
+ * 无状态、不保存任何用户数据；API key 只存在服务端环境变量；日志只记白名单字段，不记原文。
+ * 同一份 Hono 应用既跑本地 Node（dev.ts）也被阿里云 FC 适配器（fc.ts）调用。
  */
 
-export const SERVER_VERSION = '0.1.0'
-
-/** CORS 白名单：逗号分隔（本地默认 http://localhost:5173） */
-const ALLOWED_ORIGINS = (process.env['ALLOWED_ORIGINS'] ?? 'http://localhost:5173')
-  .split(',')
-  .map((item) => item.trim())
-  .filter((item) => item.length > 0)
-
-const isTest = process.env['NODE_ENV'] === 'test'
+export const SERVER_VERSION = '0.2.0'
 
 const HELLO_HTML = `<!doctype html>
 <html lang="zh-CN">
@@ -53,68 +64,124 @@ const HELLO_HTML = `<!doctype html>
 </html>
 `
 
-type AppEnv = { Variables: { requestId: string } }
+export interface CreateAppOptions {
+  config?: ServerConfig
+  providers?: Providers
+  now?: () => number
+  limiter?: RateLimiter
+  logger?: Logger
+  prompts?: PromptBundle
+  weatherCache?: WeatherCache
+  briefingCache?: BriefingCache
+  ttsPresetCache?: TtsPresetCache
+}
 
-export const app = new Hono<AppEnv>()
-
-// CORS：仅放行白名单来源（实现方案 §3.11）
-app.use('*', async (c, next) => {
-  const origin = c.req.header('origin')
-  if (origin && ALLOWED_ORIGINS.includes(origin)) {
-    c.header('Access-Control-Allow-Origin', origin)
-    c.header('Vary', 'Origin')
-    c.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-    c.header('Access-Control-Allow-Headers', 'content-type, x-gulu-client, x-gulu-session')
-    c.header('Access-Control-Expose-Headers', 'x-request-id')
+export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
+  const config = options.config ?? loadConfig()
+  const isTest = process.env.NODE_ENV === 'test' || process.env.VITEST !== undefined
+  const logger =
+    options.logger ?? createLogger(config.logLevel, isTest ? () => undefined : undefined)
+  const now = options.now ?? (() => Date.now())
+  const ctx: AppContext = {
+    config,
+    providers: options.providers ?? buildProviders(config),
+    now,
+    limiter: options.limiter ?? createMemoryRateLimiter(),
+    logger,
+    prompts: options.prompts ?? loadPrompts(),
+    weatherCache: options.weatherCache ?? new WeatherCache(WEATHER_CACHE_TTL_MS),
+    briefingCache: options.briefingCache ?? new BriefingCache(config.bilibili.cacheTtlMs),
+    ttsPresetCache: options.ttsPresetCache ?? new TtsPresetCache(TTS_PRESET_MEMORY_CACHE_MAX),
   }
-  if (c.req.method === 'OPTIONS') {
-    return c.body(null, 204)
-  }
-  await next()
-})
 
-// 统一请求 ID 与一行结构化日志（只记方法/路径/状态/耗时，不记请求体与查询参数）
-app.use('*', async (c, next) => {
-  const requestId = randomUUID()
-  c.set('requestId', requestId)
-  const started = performance.now()
-  try {
+  const app = new Hono<AppEnv>()
+
+  // CORS：仅放行白名单来源（实现方案 §3.11）
+  app.use('*', async (c, next) => {
+    const origin = c.req.header('origin')
+    if (origin && config.allowedOrigins.includes(origin)) {
+      c.header('Access-Control-Allow-Origin', origin)
+      c.header('Vary', 'Origin')
+      c.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+      c.header('Access-Control-Allow-Headers', 'content-type, x-gulu-client, x-gulu-session')
+      c.header('Access-Control-Expose-Headers', 'x-request-id')
+    }
+    if (c.req.method === 'OPTIONS') {
+      return c.body(null, 204)
+    }
     await next()
-  } finally {
-    c.header('X-Request-Id', requestId)
-    if (!isTest) {
+  })
+
+  // 统一请求 ID 与一行结构化日志（只记方法 / 路径 / 状态 / 耗时；不记请求体与查询参数）
+  app.use('*', async (c, next) => {
+    const requestId = randomUUID()
+    c.set('requestId', requestId)
+    const started = performance.now()
+    try {
+      await next()
+    } finally {
+      c.header('X-Request-Id', requestId)
       const path = new URL(c.req.url).pathname
-      console.info(
-        `[gulu-server] ${c.req.method} ${path} ${c.res?.status ?? 500} ${(performance.now() - started).toFixed(1)}ms requestId=${requestId.slice(0, 8)}`,
+      logger.info('request', {
+        method: c.req.method,
+        path,
+        status: c.res?.status ?? 500,
+        ms: Math.round(performance.now() - started),
+        requestId: requestId.slice(0, 8),
+      })
+    }
+  })
+
+  app.get('/', (c) => c.html(HELLO_HTML))
+
+  app.get('/api/health', (c) =>
+    c.json({
+      ok: true,
+      service: 'gulu-server',
+      version: SERVER_VERSION,
+      runtime: process.env['FC_FUNCTION_NAME'] ? 'aliyun-fc' : 'node',
+      region: process.env['FC_REGION'] ?? null,
+      time: new Date(ctx.now()).toISOString(),
+    }),
+  )
+
+  app.post('/api/chat', (c) => handleChat(c, ctx))
+  app.post('/api/asr', (c) => handleAsr(c, ctx))
+  app.post('/api/tts', (c) => handleTts(c, ctx))
+  app.get('/api/tts/preset', (c) => handleTtsPreset(c, ctx))
+  app.get('/api/weather', (c) => handleWeather(c, ctx))
+  app.get('/api/briefing', (c) => handleBriefing(c, ctx))
+
+  app.notFound((c) => {
+    const requestId = c.get('requestId') ?? ''
+    c.header('X-Request-Id', requestId)
+    return c.json(errorBody('BAD_REQUEST', 'not found', requestId), 404)
+  })
+
+  app.onError((error, c) => {
+    const requestId = c.get('requestId') ?? ''
+    c.header('X-Request-Id', requestId)
+    if (error instanceof ApiError) {
+      for (const [key, value] of Object.entries(error.headers)) c.header(key, value)
+      logger.warn('error', {
+        requestId: requestId.slice(0, 8),
+        code: error.code,
+        status: error.status,
+      })
+      return c.json(
+        errorBody(error.code, error.message, requestId),
+        error.status as ContentfulStatusCode,
       )
     }
-  }
-})
+    logger.error('error', {
+      requestId: requestId.slice(0, 8),
+      name: error instanceof Error ? error.name : 'unknown',
+    })
+    return c.json(errorBody('INTERNAL', 'internal error', requestId), 500)
+  })
 
-app.get('/', (c) => c.html(HELLO_HTML))
+  return app
+}
 
-app.get('/api/health', (c) =>
-  c.json({
-    ok: true,
-    service: 'gulu-server',
-    version: SERVER_VERSION,
-    runtime: process.env['FC_FUNCTION_NAME'] ? 'aliyun-fc' : 'node',
-    region: process.env['FC_REGION'] ?? null,
-    time: new Date().toISOString(),
-  }),
-)
-
-app.notFound((c) => {
-  const requestId = c.get('requestId') ?? ''
-  c.header('X-Request-Id', requestId)
-  return c.json({ error: { code: 'BAD_REQUEST', message: 'not found', requestId } }, 404)
-})
-
-app.onError((error, c) => {
-  const requestId = c.get('requestId') ?? ''
-  if (!isTest) {
-    console.error(`[gulu-server] error ${error.name} requestId=${requestId.slice(0, 8)}`)
-  }
-  c.header('X-Request-Id', requestId)
-  return c.json({ error: { code: 'INTERNAL', message: 'internal error', requestId } }, 500)
-})
+/** 默认单例（dev.ts / fc.ts / 既有测试使用） */
+export const app = createApp()

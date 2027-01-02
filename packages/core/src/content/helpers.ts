@@ -160,6 +160,8 @@ export function collectLineLibraryTexts(
   if (source === 'all' || source === 'petLines') {
     const p = bundle.petLines
     for (const line of p.petting.lines) add(line)
+    add(p.inviteDefaults.defaultLabel)
+    add(p.inviteDefaults.defaultDecline)
     add(p.quickMenu.title)
     for (const line of Object.values(p.quickMenu.items)) add(line)
     for (const line of Object.values(p.trayMenu)) add(line)

@@ -263,3 +263,27 @@ export const ATOMIC_WRITE_RETRY_DELAY_MS = 50
 
 /** 首次引导可选步骤（称呼/城市）无操作时自动结束引导，避免阻塞（PRD F12「不点按钮自然消失」） */
 export const ONBOARDING_OPTIONAL_AUTO_DONE_MS = 30000
+
+// ---------------------------------------------------------------------------
+// 服务端限流与缓存（实现方案 §4.1 / §4.2 / §3.11）
+// ---------------------------------------------------------------------------
+
+/** 分路由限流（次/分/IP；实现方案 §4.1） */
+export const RATE_LIMIT_PER_MIN = {
+  chat: 30,
+  asr: 15,
+  tts: 40,
+  ttsPreset: 60,
+  weather: 30,
+  briefing: 10,
+} as const
+export const RATE_LIMIT_WINDOW_MS = 60 * 1000
+/** 天气按城市做服务端缓存 10 分钟（实现方案 §4.2） */
+export const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000
+/** /api/briefing CDN 缓存 15 分钟（s-maxage=900） */
+export const BRIEFING_CDN_SMAXAGE_SEC = 900
+/** 预设 TTS 带 v 时的 CDN 缓存 30 天（s-maxage=2592000, immutable） */
+export const TTS_PRESET_CDN_SMAXAGE_SEC = 2592000
+export const TTS_PRESET_MEMORY_CACHE_MAX = 64
+/** JSON 请求体大小上限（chat 输入另行截断到 CHAT_INPUT_MAX_CHARS） */
+export const JSON_BODY_MAX_BYTES = 32 * 1024

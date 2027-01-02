@@ -12,10 +12,30 @@
     ]
   },
   "idleActions": [
-    { "id": "yawn", "expression": "sleepy", "motion": "yawn", "weight": 3 },
-    { "id": "stretch", "expression": "idle", "motion": "stretch", "weight": 2 },
-    { "id": "chase-tail", "expression": "curious", "motion": "chase_tail", "weight": 2 },
-    { "id": "look-outside", "expression": "curious", "motion": "look_outside", "weight": 3 }
+    {
+      "id": "yawn",
+      "expression": "sleepy",
+      "motion": "yawn",
+      "weight": 3
+    },
+    {
+      "id": "stretch",
+      "expression": "idle",
+      "motion": "stretch",
+      "weight": 2
+    },
+    {
+      "id": "chase-tail",
+      "expression": "curious",
+      "motion": "chase_tail",
+      "weight": 2
+    },
+    {
+      "id": "look-outside",
+      "expression": "curious",
+      "motion": "look_outside",
+      "weight": 3
+    }
   ],
   "quickMenu": {
     "title": "想让我做什么呀？",
@@ -49,7 +69,10 @@
   },
   "onboarding": {
     "steps": [
-      { "step": 1, "bubbles": ["嗨，我是咕噜。以后我就住在你这儿啦。"] },
+      {
+        "step": 1,
+        "bubbles": ["嗨，我是咕噜。以后我就住在你这儿啦。"]
+      },
       {
         "step": 2,
         "bubbles": ["点我可以摸摸头，按住我说话，右键看看我还能做什么。"]
@@ -121,5 +144,9 @@
       "你可以打这个电话，我就在这儿等你回来。"
     ],
     "closeLabel": "我现在还好"
+  },
+  "inviteDefaults": {
+    "defaultLabel": "好呀",
+    "defaultDecline": "先不用"
   }
 }

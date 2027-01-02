@@ -1034,6 +1034,13 @@ GLPet_Project/
 | 存储与日志 | 原子写、备份恢复、迁移；JSONL 日志与埋点文件轮转；导出本地统计 | 损坏文件恢复单测通过 |
 | 周末验收 | 完整“被听见”闭环（按住说 → 听到回应 + 声音 + 动作 → 第二天回访） | **L2–L3 达成**；端到端延迟实测入表 |
 
+#### 7.3.1 W2 进展（进行中，2027-01-02）
+
+- **已完成：代理服务与契约（W2 第一项）**。`apps/server/src/`：`app.ts`（`createApp` 可注入 config/providers/clock/limiter/logger，便于契约测试；默认单例 `app` 供 dev.ts / fc.ts）+ 7 个路由（`/api/chat` `/api/asr` `/api/tts` `/api/tts/preset` `/api/weather` `/api/briefing` `/api/health`，实现在 `handlers/`）+ `lib/`（env 校验与默认值、统一错误体 `{ error: { code, message, requestId } }`、结构化白名单日志、Prompt 加载、请求体/限流 key 工具）+ `guard/`（`jsonRepair` 取平衡 JSON/围栏/去尾逗号修复一次；`bannedWords`；`crisisWords` 含 allowlist；`validateOutput` 6 步后置校验/修复/兜底：低置信度模板、invite 规范化（缺省取台词库 `petLines.inviteDefaults`）、memory_write 规范化、气泡字数三档、禁忌词删句重组、模型 `severity=crisis` 保持；`rateLimit` 内存固定窗口）+ `providers/`（DashScope/DeepSeek OpenAI 兼容 LLM、`qwen3-asr-flash` input_audio ASR、`cosyvoice-v3-flash` 两步 TTS、Open-Meteo + ipwho.is 天气、B 站热门 + `bilibili-filter` 过滤、全部可注入 fetch 便于测；缺 key 时返回 Unavailable → 路由按降级矩阵处理）+ `cache/`（天气按城市 10 分钟、热门 15 分钟、预设 TTS 内存缓存 ≤64 条）。
+- **口径补充**：① 限流 W2 先用实例内存固定窗口（`RateLimiter` 接口保持可平换 Upstash/Redis，暂未接 Upstash）；② QWeather 备选暂未实现，`WEATHER_PROVIDER=qweather` 时回落 Open-Meteo（免 key 为主；若国内访问不稳，W3 前评估和风）；③ `/api/chat` 先按字素截断 `input` 到 2000 字再做 `ChatRequestSchema` 校验；`/api/asr` 仅接受带 RIFF/WAVE 头的 WAV（否则 415），服务端不重试；`/api/tts` 60 字按字素计；`/api/tts/preset` 携带 `text` 查询参数直接 400；④ **FC 打包产物新增 `prompts/` 目录**（`chat.v1.md`、`persona.v1.md` 与 `index.js` 同包，zip ≈162KB），`lib/prompts.ts` 源码态读 `packages/content/prompts`、FC 态读 `dist/prompts`；⑤ `dev.ts` 启动自动加载 `apps/server/.env`（已存在的环境变量优先）。
+- **测试与验证**：新增 61 条测试（`guard/*.test.ts`、`routes.test.ts`、`providers/providers.test.ts`、`test-utils.ts` 注入 fake providers/假时钟/SpyLogger），全仓 **205/205** 通过；覆盖每路由入参校验、限流 429（IP+Session 分桶 / Retry-After）、CORS、错误映射、后置流水线各分支、超时与上游异常兜底（chat 一律 200 + degraded）、briefing 过滤与缓存 TTL、weather 城市缓存与失败降级、tts preset 白名单 / 缓存头 / 内存缓存、日志不含原文；mock 模式本地进程冒烟通过；**真实 B 站热门接口冒烟可取到候选并经过滤（已补充 出轨/离婚/霸凌等屏蔽词）**。Open-Meteo 在本机直连超时（返回 `{ weather: null }` 符合降级），需在 FC 上验证连通性。
+- **待做（W2 剩余）**：客户端 `ApiClient` 与语音链路 F2（S2 录音迁入 `packages/ui/src/audio/`、真实 ASR/LLM/TTS 替换 W1 占位、气泡拆分、多轮、纠错）；危机协议客户端卡片与三重触发联调（服务端短路已就绪）；记忆 F3 与存储/日志；设置 F11；夜览 F10；主动引擎基座 F4；**阿里云 FC 控制台配置环境变量并上传新 zip**（当前线上仍为 S5 最小 hello）。
+
 ### 7.4 W3：桌面世界与疗愈（L4 + Web 演示 + 打包），Day 21 功能冻结
 
 | 项 | 任务 | 产出 / 验收 |
