@@ -1036,6 +1036,8 @@ GLPet_Project/
 
 #### 7.3.1 W2 进展（进行中，2027-01-02）
 
+> 详细开发过程、验证记录与下一步指引见 `docs/w2-进展与交接.md`。
+
 - **已完成：代理服务与契约（W2 第一项）**。`apps/server/src/`：`app.ts`（`createApp` 可注入 config/providers/clock/limiter/logger，便于契约测试；默认单例 `app` 供 dev.ts / fc.ts）+ 7 个路由（`/api/chat` `/api/asr` `/api/tts` `/api/tts/preset` `/api/weather` `/api/briefing` `/api/health`，实现在 `handlers/`）+ `lib/`（env 校验与默认值、统一错误体 `{ error: { code, message, requestId } }`、结构化白名单日志、Prompt 加载、请求体/限流 key 工具）+ `guard/`（`jsonRepair` 取平衡 JSON/围栏/去尾逗号修复一次；`bannedWords`；`crisisWords` 含 allowlist；`validateOutput` 6 步后置校验/修复/兜底：低置信度模板、invite 规范化（缺省取台词库 `petLines.inviteDefaults`）、memory_write 规范化、气泡字数三档、禁忌词删句重组、模型 `severity=crisis` 保持；`rateLimit` 内存固定窗口）+ `providers/`（DashScope/DeepSeek OpenAI 兼容 LLM、`qwen3-asr-flash` input_audio ASR、`cosyvoice-v3-flash` 两步 TTS、Open-Meteo + ipwho.is 天气、B 站热门 + `bilibili-filter` 过滤、全部可注入 fetch 便于测；缺 key 时返回 Unavailable → 路由按降级矩阵处理）+ `cache/`（天气按城市 10 分钟、热门 15 分钟、预设 TTS 内存缓存 ≤64 条）。
 - **口径补充**：① 限流 W2 先用实例内存固定窗口（`RateLimiter` 接口保持可平换 Upstash/Redis，暂未接 Upstash）；② QWeather 备选暂未实现，`WEATHER_PROVIDER=qweather` 时回落 Open-Meteo（免 key 为主；若国内访问不稳，W3 前评估和风）；③ `/api/chat` 先按字素截断 `input` 到 2000 字再做 `ChatRequestSchema` 校验；`/api/asr` 仅接受带 RIFF/WAVE 头的 WAV（否则 415），服务端不重试；`/api/tts` 60 字按字素计；`/api/tts/preset` 携带 `text` 查询参数直接 400；④ **FC 打包产物新增 `prompts/` 目录**（`chat.v1.md`、`persona.v1.md` 与 `index.js` 同包，zip ≈162KB），`lib/prompts.ts` 源码态读 `packages/content/prompts`、FC 态读 `dist/prompts`；⑤ `dev.ts` 启动自动加载 `apps/server/.env`（已存在的环境变量优先）。
 - **测试与验证**：新增 61 条测试（`guard/*.test.ts`、`routes.test.ts`、`providers/providers.test.ts`、`test-utils.ts` 注入 fake providers/假时钟/SpyLogger），全仓 **205/205** 通过；覆盖每路由入参校验、限流 429（IP+Session 分桶 / Retry-After）、CORS、错误映射、后置流水线各分支、超时与上游异常兜底（chat 一律 200 + degraded）、briefing 过滤与缓存 TTL、weather 城市缓存与失败降级、tts preset 白名单 / 缓存头 / 内存缓存、日志不含原文；mock 模式本地进程冒烟通过；**真实 B 站热门接口冒烟可取到候选并经过滤（已补充 出轨/离婚/霸凌等屏蔽词）**。Open-Meteo 在本机直连超时（返回 `{ weather: null }` 符合降级），需在 FC 上验证连通性。
@@ -1125,7 +1127,7 @@ GLPet_Project/
 
 ### 8.2 代理服务部署（Vercel 主 + 国内备选）
 
-> **S5 实测修订（2027-01-01）**：主用部署改为阿里云函数计算 FC（见 §8.1）；Vercel 方案因注册受阻与国内访问不稳暂不采用。`apps/server` 已内置 `scripts/build-fc.mjs` 产出 FC zip（`dist/index.js` + `dist/gulu-server-fc.zip`），接口契约不变，后续仍可按本节 Vercel 步骤平迁。
+> **S5 实测修订（2027-01-01）**：主用部署改为阿里云函数计算 FC（见 §8.1）；Vercel 方案因注册受阻与国内访问不稳暂不采用。`apps/server` 已内置 `scripts/build-fc.mjs` 产出 FC zip（`dist/index.js` + `dist/gulu-server-fc.zip`），接口契约不变，后续仍可按本节 Vercel 步骤平迁。W2 产物 zip 内为 `index.js` + `prompts/`（`chat.v1.md`、`persona.v1.md`，约 162KB）。
 
 **Vercel（主）**：
 1. 仓库导入 Vercel，Root Directory 设为 `apps/server`；Framework 选 Other；Node.js 20+。
